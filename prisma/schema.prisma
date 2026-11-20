@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         String    @default("STUDENT") // "STUDENT" | "ADMIN"
+  indexNumber  String?
+  createdAt    DateTime  @default(now())
+  attempts     Attempt[]
+}
+
+model Paper {
+  id              String     @id @default(cuid())
+  title           String
+  subject         String
+  description     String?
+  durationMinutes Int        @default(60)
+  status          String     @default("PUBLISHED") // "DRAFT" | "PUBLISHED"
+  sourceImages    String?    // JSON array of screenshot paths
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  questions       Question[]
+  attempts        Attempt[]
+}
+
+model Question {
+  id             String   @id @default(cuid())
+  paperId        String
+  orderIndex     Int
+  type           String   // "MCQ" | "ESSAY"
+  prompt         String
+  options        String?  // JSON array of strings for MCQ
+  correctOption  Int?     // 0-based index for MCQ
+  maxMarks       Float    @default(2)
+  referenceImage String?
+  markingHint    String?
+  paper          Paper    @relation(fields: [paperId], references: [id], onDelete: Cascade)
+  answers        Answer[]
+
+  @@index([paperId])
+}
+
+model Attempt {
+  id               String    @id @default(cuid())
+  userId           String
+  paperId          String
+  status           String    @default("SUBMITTED") // "IN_PROGRESS" | "SUBMITTED" | "GRADED"
+  mcqScore         Float     @default(0)
+  essayScore       Float     @default(0)
+  totalScore       Float     @default(0)
+  maxPossibleScore Float     @default(0)
+  mcqCorrectCount  Int       @default(0)
+  mcqTotalCount    Int       @default(0)
+  startedAt        DateTime  @default(now())
+  submittedAt      DateTime?
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  paper            Paper     @relation(fields: [paperId], references: [id], onDelete: Cascade)
+  answers          Answer[]
+
+  @@index([userId])
+  @@index([paperId])
+}
+
+model Answer {
+  id             String    @id @default(cuid())
+  attemptId      String
+  questionId     String
+  selectedOption Int?
+  isCorrect      Boolean?
+  attachmentUrl  String?
+  attachmentType String?   // "IMAGE" | "PDF"
+  attachmentName String?
+  textNote       String?
+  allocatedMarks Float?
+  adminFeedback  String?
+  gradedAt       DateTime?
+  attempt        Attempt   @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question       Question  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, questionId])
+  @@index([attemptId])
+  @@index([questionId])
+}
