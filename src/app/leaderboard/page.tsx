@@ -59,7 +59,7 @@ export default function LeaderboardPage() {
               Q-ENGINE Leaderboard
             </h1>
             <p className="mt-1 text-sm text-slate-400">
-              Combined auto-graded MCQ scores + Admin-allocated Essay marks in real time.
+              Combined auto-graded MCQ scores + Examiner-verified Essay marks in real time.
             </p>
           </div>
 

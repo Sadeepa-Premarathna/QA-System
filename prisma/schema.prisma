@@ -8,14 +8,28 @@ datasource db {
 }
 
 model User {
-  id           String    @id @default(cuid())
-  name         String
-  email        String    @unique
-  passwordHash String
-  role         String    @default("STUDENT") // "STUDENT" | "ADMIN"
-  indexNumber  String?
-  createdAt    DateTime  @default(now())
-  attempts     Attempt[]
+  id            String         @id @default(cuid())
+  name          String
+  email         String         @unique
+  passwordHash  String
+  role          String         @default("STUDENT") // "STUDENT" | "ADMIN"
+  indexNumber   String?
+  createdAt     DateTime       @default(now())
+  attempts      Attempt[]
+  notifications Notification[]
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  paperId   String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Paper {

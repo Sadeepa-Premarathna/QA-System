@@ -23,7 +23,14 @@ export async function POST(request: Request) {
 
     const answer = await prisma.answer.findUnique({
       where: { id: answerId },
-      include: { question: true, attempt: true },
+      include: {
+        question: true,
+        attempt: {
+          include: {
+            paper: { select: { id: true, title: true } },
+          },
+        },
+      },
     });
 
     if (!answer) {
@@ -67,12 +74,28 @@ export async function POST(request: Request) {
       }
     }
 
+    const newTotalScore = answer.attempt.mcqScore + essayScore;
+
     const updatedAttempt = await prisma.attempt.update({
       where: { id: answer.attemptId },
       data: {
         essayScore,
-        totalScore: answer.attempt.mcqScore + essayScore,
+        totalScore: newTotalScore,
         status: allEssaysGraded ? "GRADED" : "SUBMITTED",
+      },
+    });
+
+    // Create a live notification for the student!
+    await prisma.notification.create({
+      data: {
+        userId: answer.attempt.userId,
+        paperId: answer.attempt.paper.id,
+        title: allEssaysGraded
+          ? "Paper Fully Graded — Marks Released!"
+          : "New Essay Marks Allocated!",
+        message: `You received ${allocatedMarks}/${answer.question.maxMarks} marks on "${answer.attempt.paper.title}". Current total: ${newTotalScore}/${answer.attempt.maxPossibleScore} pts.${
+          adminFeedback ? ` Feedback: "${adminFeedback}"` : ""
+        }`,
       },
     });
 

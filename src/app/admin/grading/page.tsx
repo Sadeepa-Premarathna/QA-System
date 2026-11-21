@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
@@ -14,6 +14,9 @@ import {
   Save,
   Trophy,
   AlertCircle,
+  FolderOpen,
+  User,
+  Bell,
 } from "lucide-react";
 
 interface SubmissionItem {
@@ -51,12 +54,38 @@ interface SubmissionItem {
   };
 }
 
+interface StudentGroup {
+  userId: string;
+  name: string;
+  indexNumber: string;
+  mcqScore: number;
+  essayScore: number;
+  totalScore: number;
+  pendingCount: number;
+  gradedCount: number;
+  answers: SubmissionItem[];
+}
+
+interface PaperGroup {
+  paperId: string;
+  title: string;
+  subject: string;
+  pendingCount: number;
+  gradedCount: number;
+  students: StudentGroup[];
+}
+
 export default function AdminGradingPage() {
   const router = useRouter();
-  const [filter, setFilter] = useState<"pending" | "graded" | "all">("pending");
+  const [filter, setFilter] = useState<"all" | "pending" | "graded">("all");
   const [submissions, setSubmissions] = useState<SubmissionItem[]>([]);
   const [counts, setCounts] = useState({ pending: 0, graded: 0, all: 0 });
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  // 3-Level selection: Paper -> Student -> Answer
+  const [selectedPaperId, setSelectedPaperId] = useState<string | null>(null);
+  const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
+  const [selectedAnswerId, setSelectedAnswerId] = useState<string | null>(null);
+
   const [marksInput, setMarksInput] = useState<string>("");
   const [feedbackInput, setFeedbackInput] = useState<string>("");
   const [saving, setSaving] = useState(false);
@@ -73,20 +102,8 @@ export default function AdminGradingPage() {
         return;
       }
       const data = await res.json();
-      const list: SubmissionItem[] = data.submissions || [];
-      setSubmissions(list);
+      setSubmissions(data.submissions || []);
       setCounts(data.counts || { pending: 0, graded: 0, all: 0 });
-      if (list.length > 0) {
-        const stillExists = list.find((s) => s.id === selectedId);
-        const pick = stillExists || list[0];
-        setSelectedId(pick.id);
-        setMarksInput(
-          pick.allocatedMarks !== null ? String(pick.allocatedMarks) : ""
-        );
-        setFeedbackInput(pick.adminFeedback || "");
-      } else {
-        setSelectedId(null);
-      }
     } finally {
       setLoading(false);
     }
@@ -97,14 +114,158 @@ export default function AdminGradingPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter]);
 
-  const activeSub = submissions.find((s) => s.id === selectedId) || null;
+  // Group submissions hierarchically: Paper -> Student -> Answers
+  const paperGroups: PaperGroup[] = useMemo(() => {
+    const pMap = new Map<
+      string,
+      {
+        paperId: string;
+        title: string;
+        subject: string;
+        pendingCount: number;
+        gradedCount: number;
+        studentMap: Map<string, StudentGroup>;
+      }
+    >();
 
-  function selectItem(item: SubmissionItem) {
-    setSelectedId(item.id);
+    for (const sub of submissions) {
+      const pId = sub.attempt.paper.id;
+      let pGroup = pMap.get(pId);
+      if (!pGroup) {
+        pGroup = {
+          paperId: pId,
+          title: sub.attempt.paper.title,
+          subject: sub.attempt.paper.subject,
+          pendingCount: 0,
+          gradedCount: 0,
+          studentMap: new Map(),
+        };
+        pMap.set(pId, pGroup);
+      }
+
+      const isPending = sub.allocatedMarks === null;
+      if (isPending) pGroup.pendingCount++;
+      else pGroup.gradedCount++;
+
+      const uId = sub.attempt.user.id;
+      let sGroup = pGroup.studentMap.get(uId);
+      if (!sGroup) {
+        sGroup = {
+          userId: uId,
+          name: sub.attempt.user.name,
+          indexNumber: sub.attempt.user.indexNumber || "Q-STU",
+          mcqScore: sub.attempt.mcqScore,
+          essayScore: sub.attempt.essayScore,
+          totalScore: sub.attempt.totalScore,
+          pendingCount: 0,
+          gradedCount: 0,
+          answers: [],
+        };
+        pGroup.studentMap.set(uId, sGroup);
+      }
+
+      if (isPending) sGroup.pendingCount++;
+      else sGroup.gradedCount++;
+      sGroup.answers.push(sub);
+    }
+
+    return Array.from(pMap.values()).map((pg) => {
+      const students = Array.from(pg.studentMap.values()).map((sg) => ({
+        ...sg,
+        answers: [...sg.answers].sort(
+          (a, b) => a.question.orderIndex - b.question.orderIndex
+        ),
+      }));
+      students.sort((a, b) => b.pendingCount - a.pendingCount || a.name.localeCompare(b.name));
+      return {
+        paperId: pg.paperId,
+        title: pg.title,
+        subject: pg.subject,
+        pendingCount: pg.pendingCount,
+        gradedCount: pg.gradedCount,
+        students,
+      };
+    });
+  }, [submissions]);
+
+  // Keep selections valid whenever paperGroups updates
+  useEffect(() => {
+    if (paperGroups.length === 0) {
+      setSelectedPaperId(null);
+      setSelectedStudentId(null);
+      setSelectedAnswerId(null);
+      return;
+    }
+
+    const activePaper =
+      paperGroups.find((p) => p.paperId === selectedPaperId) || paperGroups[0];
+    if (activePaper.paperId !== selectedPaperId) {
+      setSelectedPaperId(activePaper.paperId);
+    }
+
+    const activeStudent =
+      activePaper.students.find((s) => s.userId === selectedStudentId) ||
+      activePaper.students[0];
+    if (activeStudent && activeStudent.userId !== selectedStudentId) {
+      setSelectedStudentId(activeStudent.userId);
+    }
+
+    const activeAnswer =
+      activeStudent?.answers.find((a) => a.id === selectedAnswerId) ||
+      activeStudent?.answers[0];
+    if (activeAnswer) {
+      setSelectedAnswerId(activeAnswer.id);
+      setMarksInput(
+        activeAnswer.allocatedMarks !== null
+          ? String(activeAnswer.allocatedMarks)
+          : ""
+      );
+      setFeedbackInput(activeAnswer.adminFeedback || "");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paperGroups]);
+
+  const activePaper =
+    paperGroups.find((p) => p.paperId === selectedPaperId) || null;
+  const activeStudent =
+    activePaper?.students.find((s) => s.userId === selectedStudentId) || null;
+  const activeSub =
+    activeStudent?.answers.find((a) => a.id === selectedAnswerId) || null;
+
+  function handleSelectPaper(paper: PaperGroup) {
+    setSelectedPaperId(paper.paperId);
+    const firstStu = paper.students[0] || null;
+    setSelectedStudentId(firstStu?.userId || null);
+    const firstAns = firstStu?.answers[0] || null;
+    setSelectedAnswerId(firstAns?.id || null);
     setMarksInput(
-      item.allocatedMarks !== null ? String(item.allocatedMarks) : ""
+      firstAns && firstAns.allocatedMarks !== null
+        ? String(firstAns.allocatedMarks)
+        : ""
     );
-    setFeedbackInput(item.adminFeedback || "");
+    setFeedbackInput(firstAns?.adminFeedback || "");
+    setError("");
+    setToast("");
+  }
+
+  function handleSelectStudent(student: StudentGroup) {
+    setSelectedStudentId(student.userId);
+    const firstAns = student.answers[0] || null;
+    setSelectedAnswerId(firstAns?.id || null);
+    setMarksInput(
+      firstAns && firstAns.allocatedMarks !== null
+        ? String(firstAns.allocatedMarks)
+        : ""
+    );
+    setFeedbackInput(firstAns?.adminFeedback || "");
+    setError("");
+    setToast("");
+  }
+
+  function handleSelectAnswer(ans: SubmissionItem) {
+    setSelectedAnswerId(ans.id);
+    setMarksInput(ans.allocatedMarks !== null ? String(ans.allocatedMarks) : "");
+    setFeedbackInput(ans.adminFeedback || "");
     setError("");
     setToast("");
   }
@@ -132,7 +293,7 @@ export default function AdminGradingPage() {
         return;
       }
       setToast(
-        `Allocated ${marksInput}/${activeSub.question.maxMarks} marks to ${activeSub.attempt.user.name}. Leaderboard updated!`
+        `Allocated ${marksInput}/${activeSub.question.maxMarks} marks to ${activeSub.attempt.user.name}. Notification sent & Leaderboard updated!`
       );
       await loadSubmissions(filter);
     } catch {
@@ -159,12 +320,12 @@ export default function AdminGradingPage() {
             </Link>
             <h1 className="mt-1 flex items-center gap-2.5 font-display text-2xl font-bold text-white sm:text-3xl">
               <ClipboardCheck className="h-7 w-7 text-amber-400" />
-              Essay Grading & Marks Allocation Console
+              Essay Grading Console (By Paper &amp; Student)
             </h1>
           </div>
 
           <div className="flex items-center gap-2">
-            {(["pending", "graded", "all"] as const).map((tab) => (
+            {(["all", "pending", "graded"] as const).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setFilter(tab)}
@@ -181,14 +342,14 @@ export default function AdminGradingPage() {
         </div>
 
         {toast && (
-          <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-4 py-3 text-xs text-emerald-200">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-4 py-3 text-xs text-emerald-200">
             <span className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+              <Bell className="h-4 w-4 text-[#00ff88]" />
               {toast}
             </span>
             <Link
               href="/leaderboard"
-              className="inline-flex items-center gap-1 font-mono-tech font-bold text-emerald-300 hover:underline"
+              className="inline-flex items-center gap-1 font-mono-tech font-bold text-[#4dffab] hover:underline"
             >
               <Trophy className="h-3.5 w-3.5" />
               View Leaderboard →
@@ -196,233 +357,340 @@ export default function AdminGradingPage() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Left Queue */}
-          <div className="space-y-2.5 lg:col-span-4">
-            {loading ? (
-              <div className="hud-panel rounded-2xl p-8 text-center font-mono-tech text-xs text-slate-400">
-                LOADING QUEUE...
+        {loading ? (
+          <div className="hud-panel rounded-2xl p-12 text-center font-mono-tech text-xs text-slate-400">
+            LOADING ESSAY SUBMISSIONS BY PAPER...
+          </div>
+        ) : paperGroups.length === 0 ? (
+          <div className="hud-panel rounded-2xl p-12 text-center">
+            <CheckCircle2 className="mx-auto h-10 w-10 text-[#00ff88]" />
+            <p className="mt-3 text-sm font-semibold text-white">
+              No {filter === "all" ? "" : filter} essay submissions found.
+            </p>
+          </div>
+        ) : (
+          <>
+            {/* ======================================================= */}
+            {/* LEVEL 1: SELECT PAPER                                   */}
+            {/* ======================================================= */}
+            <div className="mb-6">
+              <div className="mb-2.5 flex items-center gap-2 font-mono-tech text-[11px] font-bold tracking-widest text-[#00ff88] uppercase">
+                <FolderOpen className="h-3.5 w-3.5" />
+                STEP 01 // SELECT EXAM PAPER ({paperGroups.length})
               </div>
-            ) : submissions.length === 0 ? (
-              <div className="hud-panel rounded-2xl p-8 text-center">
-                <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-400" />
-                <p className="mt-3 text-sm font-semibold text-white">
-                  No {filter} essay submissions!
-                </p>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                {paperGroups.map((paper) => {
+                  const isSelected = paper.paperId === selectedPaperId;
+                  return (
+                    <button
+                      key={paper.paperId}
+                      type="button"
+                      onClick={() => handleSelectPaper(paper)}
+                      className={`rounded-2xl border p-4 text-left transition ${
+                        isSelected
+                          ? "border-[#00ff88] bg-[#00ff88]/12 shadow-[0_0_24px_-8px_rgba(0,255,136,0.45)]"
+                          : "border-slate-800/90 bg-[#07110c]/85 hover:border-emerald-500/40"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-mono-tech text-[10px] font-bold text-[#4dffab] uppercase">
+                          {paper.subject}
+                        </span>
+                        <div className="flex items-center gap-1.5 font-mono-tech text-[10px]">
+                          {paper.pendingCount > 0 && (
+                            <span className="rounded-full bg-amber-500/20 px-2 py-0.5 font-bold text-amber-300">
+                              {paper.pendingCount} PENDING
+                            </span>
+                          )}
+                          <span className="rounded-full bg-slate-800 px-2 py-0.5 text-slate-300">
+                            {paper.students.length} STU
+                          </span>
+                        </div>
+                      </div>
+                      <div className="mt-2 line-clamp-1 font-display text-sm font-bold text-white">
+                        {paper.title}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
-            ) : (
-              submissions.map((item) => {
-                const isSelected = item.id === selectedId;
-                const isGraded = item.allocatedMarks !== null;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => selectItem(item)}
-                    className={`w-full rounded-2xl border p-4 text-left transition ${
-                      isSelected
-                        ? "border-[#00ff88] bg-emerald-500/12 shadow-[0_0_24px_-8px_rgba(0,255,136,0.4)]"
-                        : "border-slate-800/90 bg-[#07110c]/80 hover:border-slate-700"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-white">
-                        {item.attempt.user.name}
-                      </span>
-                      {isGraded ? (
-                        <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono-tech text-[11px] font-bold text-emerald-300">
-                          {item.allocatedMarks}/{item.question.maxMarks}
+            </div>
+
+            {/* ======================================================= */}
+            {/* LEVEL 2 (LEFT: STUDENTS) & LEVEL 3 (RIGHT: ANSWERS)     */}
+            {/* ======================================================= */}
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+              {/* LEVEL 2: STUDENTS IN SELECTED PAPER */}
+              <div className="lg:col-span-4">
+                <div className="mb-2.5 flex items-center gap-2 font-mono-tech text-[11px] font-bold tracking-widest text-[#4dffab] uppercase">
+                  <User className="h-3.5 w-3.5" />
+                  STEP 02 // STUDENTS ({activePaper?.students.length || 0})
+                </div>
+
+                <div className="space-y-2.5">
+                  {activePaper?.students.map((stu) => {
+                    const isSelected = stu.userId === selectedStudentId;
+                    return (
+                      <button
+                        key={stu.userId}
+                        type="button"
+                        onClick={() => handleSelectStudent(stu)}
+                        className={`w-full rounded-2xl border p-4 text-left transition ${
+                          isSelected
+                            ? "border-[#00ff88] bg-[#00ff88]/12 shadow-[0_0_20px_-8px_rgba(0,255,136,0.45)]"
+                            : "border-slate-800/90 bg-[#07110c]/85 hover:border-slate-700"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-white">
+                            {stu.name}
+                          </span>
+                          {stu.pendingCount > 0 ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 font-mono-tech text-[10px] font-bold text-amber-300">
+                              <Hourglass className="h-3 w-3" />
+                              {stu.pendingCount} PENDING
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono-tech text-[10px] font-bold text-[#4dffab]">
+                              <CheckCircle2 className="h-3 w-3" />
+                              ALL GRADED
+                            </span>
+                          )}
+                        </div>
+                        <div className="mt-1 flex items-center justify-between font-mono-tech text-[11px] text-slate-400">
+                          <span className="text-[#00ff88]">{stu.indexNumber}</span>
+                          <span>
+                            {stu.answers.length} Essay
+                            {stu.answers.length !== 1 ? "s" : ""} • Total:{" "}
+                            <strong className="text-white">{stu.totalScore}</strong>
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* LEVEL 3: SELECTED STUDENT'S ESSAY ANSWERS & MARKS GRADER */}
+              <div className="lg:col-span-8">
+                <div className="mb-2.5 flex items-center justify-between">
+                  <span className="font-mono-tech text-[11px] font-bold tracking-widest text-amber-300 uppercase">
+                    STEP 03 // {activeStudent?.name.toUpperCase()}&apos;S ESSAY ANSWERS
+                  </span>
+                  {activeStudent && (
+                    <span className="font-mono-tech text-[11px] text-slate-400">
+                      MCQ: <strong className="text-white">{activeStudent.mcqScore}</strong> • ESSAY:{" "}
+                      <strong className="text-[#4dffab]">{activeStudent.essayScore}</strong>
+                    </span>
+                  )}
+                </div>
+
+                {/* Essay Question Switcher Tabs for this Student */}
+                {activeStudent && activeStudent.answers.length > 0 && (
+                  <div className="mb-4 flex flex-wrap gap-2">
+                    {activeStudent.answers.map((ans, idx) => {
+                      const active = ans.id === selectedAnswerId;
+                      const graded = ans.allocatedMarks !== null;
+                      return (
+                        <button
+                          key={ans.id}
+                          type="button"
+                          onClick={() => handleSelectAnswer(ans)}
+                          className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 font-mono-tech text-xs font-bold transition ${
+                            active
+                              ? "border-[#00ff88] bg-[#00ff88]/20 text-white"
+                              : "border-slate-800 bg-[#07110c] text-slate-400 hover:border-slate-600 hover:text-white"
+                          }`}
+                        >
+                          <span>Essay #{idx + 1}</span>
+                          <span
+                            className={`rounded px-1.5 py-0.5 text-[10px] ${
+                              graded
+                                ? "bg-emerald-500/20 text-[#4dffab]"
+                                : "bg-amber-500/20 text-amber-300"
+                            }`}
+                          >
+                            {graded
+                              ? `${ans.allocatedMarks}/${ans.question.maxMarks}`
+                              : "PENDING"}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {!activeSub ? (
+                  <div className="hud-panel flex h-80 items-center justify-center rounded-2xl p-8 text-sm text-slate-500">
+                    Select a paper and student to inspect their essay answers.
+                  </div>
+                ) : (
+                  <div className="hud-panel rounded-2xl p-6">
+                    {/* Question Context */}
+                    <div className="border-b border-slate-800 pb-5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-mono-tech text-xs text-[#00ff88] uppercase">
+                          QUESTION #{activeSub.question.orderIndex} • MAX {activeSub.question.maxMarks} MARKS
                         </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 font-mono-tech text-[10px] font-bold text-amber-300">
-                          <Hourglass className="h-3 w-3" />
-                          PENDING
+                        <span className="font-mono-tech text-xs text-slate-400">
+                          {activeSub.attempt.user.name} ({activeSub.attempt.user.indexNumber})
                         </span>
+                      </div>
+                      <p className="mt-3 whitespace-pre-line text-sm font-medium leading-relaxed text-white">
+                        {activeSub.question.prompt}
+                      </p>
+                      {activeSub.question.markingHint && (
+                        <div className="mt-3 rounded-xl border border-emerald-500/20 bg-emerald-950/25 px-3.5 py-2.5 text-xs text-emerald-200">
+                          <span className="font-mono-tech font-bold uppercase text-[#00ff88]">
+                            Marking Scheme:{" "}
+                          </span>
+                          {activeSub.question.markingHint}
+                        </div>
                       )}
                     </div>
-                    <div className="mt-1 font-mono-tech text-[11px] text-[#00ff88]">
-                      {item.attempt.user.indexNumber} • {item.attempt.paper.subject}
-                    </div>
-                    <div className="mt-1.5 line-clamp-1 text-xs text-slate-400">
-                      {item.attempt.paper.title}
-                    </div>
-                  </button>
-                );
-              })
-            )}
-          </div>
 
-          {/* Right Split-Screen Grader */}
-          <div className="lg:col-span-8">
-            {!activeSub ? (
-              <div className="hud-panel flex h-96 items-center justify-center rounded-2xl p-8 text-center text-sm text-slate-500">
-                Select an essay submission from the left queue to inspect and allocate marks.
-              </div>
-            ) : (
-              <div className="hud-panel rounded-2xl p-6">
-                {/* Student & Question Context */}
-                <div className="border-b border-slate-800 pb-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono-tech text-xs text-[#00ff88] uppercase">
-                      {activeSub.attempt.paper.title}
-                    </span>
-                    <span className="font-mono-tech text-xs text-slate-400">
-                      STUDENT: <strong className="text-white">{activeSub.attempt.user.name}</strong> ({activeSub.attempt.user.indexNumber})
-                    </span>
-                  </div>
-                  <p className="mt-3 whitespace-pre-line text-sm font-medium leading-relaxed text-white">
-                    {activeSub.question.prompt}
-                  </p>
-                  {activeSub.question.markingHint && (
-                    <div className="mt-3 rounded-xl border border-emerald-500/20 bg-emerald-950/25 px-3.5 py-2.5 text-xs text-emerald-200">
-                      <span className="font-mono-tech font-bold uppercase text-[#00ff88]">
-                        Marking Scheme:{" "}
-                      </span>
-                      {activeSub.question.markingHint}
-                    </div>
-                  )}
-                </div>
-
-                {/* Uploaded Image or PDF Viewer */}
-                <div className="mt-5">
-                  <div className="mb-2 flex items-center justify-between">
-                    <span className="font-mono-tech text-xs text-slate-400 uppercase">
-                      Student Uploaded Answer ({activeSub.attachmentType || "NONE"})
-                    </span>
-                    {activeSub.attachmentUrl && (
-                      <a
-                        href={activeSub.attachmentUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 font-mono-tech text-xs text-[#00ff88] hover:underline"
-                      >
-                        Open Fullscreen <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                    )}
-                  </div>
-
-                  {activeSub.attachmentUrl ? (
-                    activeSub.attachmentType === "PDF" ? (
-                      <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
-                        <iframe
-                          src={activeSub.attachmentUrl}
-                          className="h-[420px] w-full"
-                          title="Student PDF Submission"
-                        />
-                      </div>
-                    ) : (
-                      <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-950 p-3">
-                        <img
-                          src={activeSub.attachmentUrl}
-                          alt="Student Essay Submission"
-                          className="mx-auto max-h-[420px] rounded-lg object-contain"
-                        />
-                      </div>
-                    )
-                  ) : (
-                    <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-6 text-xs text-slate-400">
-                      <FileText className="h-5 w-5 text-slate-600" />
-                      Student did not attach an image or PDF file for this question.
-                    </div>
-                  )}
-
-                  {activeSub.textNote && (
-                    <div className="mt-3 rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-2.5 text-xs text-slate-300">
-                      <span className="font-mono-tech text-slate-500 uppercase">
-                        Student Note:{" "}
-                      </span>
-                      {activeSub.textNote}
-                    </div>
-                  )}
-                </div>
-
-                {/* Marks Allocation Form */}
-                <form
-                  onSubmit={handleAllocateMarks}
-                  className="mt-6 rounded-2xl border border-amber-400/30 bg-amber-950/10 p-5"
-                >
-                  <div className="font-mono-tech text-xs font-bold text-amber-300 uppercase">
-                    // ALLOCATE MARKS (MAX {activeSub.question.maxMarks} PTS)
-                  </div>
-
-                  {error && (
-                    <div className="mt-3 flex items-center gap-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
-                      <AlertCircle className="h-4 w-4 text-rose-400" />
-                      {error}
-                    </div>
-                  )}
-
-                  <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-12">
-                    <div className="sm:col-span-4">
-                      <label className="mb-1.5 block font-mono-tech text-[11px] text-slate-300 uppercase">
-                        Marks Awarded
-                      </label>
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="number"
-                          required
-                          min={0}
-                          max={activeSub.question.maxMarks}
-                          step={0.5}
-                          value={marksInput}
-                          onChange={(e) => setMarksInput(e.target.value)}
-                          placeholder="0.0"
-                          className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 font-mono-tech text-lg font-bold text-[#4dffab] outline-none focus:border-[#00ff88]"
-                        />
-                        <span className="font-mono-tech text-sm text-slate-400">
-                          /{activeSub.question.maxMarks}
+                    {/* Uploaded Image or PDF Viewer */}
+                    <div className="mt-5">
+                      <div className="mb-2 flex items-center justify-between">
+                        <span className="font-mono-tech text-xs text-slate-400 uppercase">
+                          Student Uploaded Answer ({activeSub.attachmentType || "NONE"})
                         </span>
+                        {activeSub.attachmentUrl && (
+                          <a
+                            href={activeSub.attachmentUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 font-mono-tech text-xs text-[#00ff88] hover:underline"
+                          >
+                            Open Fullscreen <ExternalLink className="h-3.5 w-3.5" />
+                          </a>
+                        )}
                       </div>
 
-                      {/* Quick percentage buttons */}
-                      <div className="mt-2 flex gap-1.5">
-                        {[0.5, 0.75, 0.9, 1].map((pct) => {
-                          const val =
-                            Math.round(activeSub.question.maxMarks * pct * 2) / 2;
-                          return (
-                            <button
-                              key={pct}
-                              type="button"
-                              onClick={() => setMarksInput(String(val))}
-                              className="flex-1 rounded-md border border-slate-800 bg-slate-900 py-1 font-mono-tech text-[10px] text-slate-300 hover:border-[#00ff88] hover:text-[#4dffab]"
-                            >
-                              {val}
-                            </button>
-                          );
-                        })}
-                      </div>
+                      {activeSub.attachmentUrl ? (
+                        activeSub.attachmentType === "PDF" ? (
+                          <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
+                            <iframe
+                              src={activeSub.attachmentUrl}
+                              className="h-[420px] w-full"
+                              title="Student PDF Submission"
+                            />
+                          </div>
+                        ) : (
+                          <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-950 p-3">
+                            <img
+                              src={activeSub.attachmentUrl}
+                              alt="Student Essay Submission"
+                              className="mx-auto max-h-[420px] rounded-lg object-contain"
+                            />
+                          </div>
+                        )
+                      ) : (
+                        <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-6 text-xs text-slate-400">
+                          <FileText className="h-5 w-5 text-slate-600" />
+                          Student did not attach an image or PDF file for this question.
+                        </div>
+                      )}
+
+                      {activeSub.textNote && (
+                        <div className="mt-3 rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-2.5 text-xs text-slate-300">
+                          <span className="font-mono-tech text-slate-500 uppercase">
+                            Student Note:{" "}
+                          </span>
+                          {activeSub.textNote}
+                        </div>
+                      )}
                     </div>
 
-                    <div className="sm:col-span-8">
-                      <label className="mb-1.5 block font-mono-tech text-[11px] text-slate-300 uppercase">
-                        Examiner Feedback (Optional)
-                      </label>
-                      <textarea
-                        rows={3}
-                        value={feedbackInput}
-                        onChange={(e) => setFeedbackInput(e.target.value)}
-                        placeholder="Great diagram! Deducted 1 mark for missing truth table label..."
-                        className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#00ff88]"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="mt-4 flex justify-end">
-                    <button
-                      type="submit"
-                      disabled={saving}
-                      className="inline-flex items-center gap-2 rounded-xl bg-emerald-400 px-5 py-2.5 text-xs font-bold text-slate-950 transition hover:bg-emerald-300 disabled:opacity-50 glow-cyan"
+                    {/* Marks Allocation Form */}
+                    <form
+                      onSubmit={handleAllocateMarks}
+                      className="mt-6 rounded-2xl border border-amber-400/30 bg-amber-950/10 p-5"
                     >
-                      <Save className="h-4 w-4" />
-                      {saving
-                        ? "Allocating Marks..."
-                        : "Save Marks & Sync Leaderboard"}
-                    </button>
+                      <div className="font-mono-tech text-xs font-bold text-amber-300 uppercase">
+                        // ALLOCATE MARKS &amp; NOTIFY STUDENT (MAX {activeSub.question.maxMarks} PTS)
+                      </div>
+
+                      {error && (
+                        <div className="mt-3 flex items-center gap-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+                          <AlertCircle className="h-4 w-4 text-rose-400" />
+                          {error}
+                        </div>
+                      )}
+
+                      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-12">
+                        <div className="sm:col-span-4">
+                          <label className="mb-1.5 block font-mono-tech text-[11px] text-slate-300 uppercase">
+                            Marks Awarded
+                          </label>
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="number"
+                              required
+                              min={0}
+                              max={activeSub.question.maxMarks}
+                              step={0.5}
+                              value={marksInput}
+                              onChange={(e) => setMarksInput(e.target.value)}
+                              placeholder="0.0"
+                              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 font-mono-tech text-lg font-bold text-[#4dffab] outline-none focus:border-[#00ff88]"
+                            />
+                            <span className="font-mono-tech text-sm text-slate-400">
+                              /{activeSub.question.maxMarks}
+                            </span>
+                          </div>
+
+                          <div className="mt-2 flex gap-1.5">
+                            {[0.5, 0.75, 0.9, 1].map((pct) => {
+                              const val =
+                                Math.round(activeSub.question.maxMarks * pct * 2) / 2;
+                              return (
+                                <button
+                                  key={pct}
+                                  type="button"
+                                  onClick={() => setMarksInput(String(val))}
+                                  className="flex-1 rounded-md border border-slate-800 bg-slate-900 py-1 font-mono-tech text-[10px] text-slate-300 hover:border-[#00ff88] hover:text-[#4dffab]"
+                                >
+                                  {val}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        <div className="sm:col-span-8">
+                          <label className="mb-1.5 block font-mono-tech text-[11px] text-slate-300 uppercase">
+                            Examiner Feedback (Sent in Notification)
+                          </label>
+                          <textarea
+                            rows={3}
+                            value={feedbackInput}
+                            onChange={(e) => setFeedbackInput(e.target.value)}
+                            placeholder="Great diagram! Clean K-Map derivation..."
+                            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#00ff88]"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="mt-4 flex justify-end">
+                        <button
+                          type="submit"
+                          disabled={saving}
+                          className="inline-flex items-center gap-2 rounded-xl bg-[#00ff88] px-5 py-2.5 text-xs font-bold text-slate-950 transition hover:bg-[#33ff9f] disabled:opacity-50 glow-neon"
+                        >
+                          <Save className="h-4 w-4" />
+                          {saving
+                            ? "Saving & Notifying..."
+                            : "Save Marks & Notify Student"}
+                        </button>
+                      </div>
+                    </form>
                   </div>
-                </form>
+                )}
               </div>
-            )}
-          </div>
-        </div>
+            </div>
+          </>
+        )}
       </main>
     </div>
   );

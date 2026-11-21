@@ -310,7 +310,7 @@ export default function PaperExamPage({
               ) : (
                 <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-amber-500/15 px-4 py-1.5 font-mono-tech text-xs font-bold text-amber-300">
                   <Hourglass className="h-4 w-4" />
-                  ESSAYS AWAITING ADMIN MARKS
+                  ESSAYS UNDER EXAMINER REVIEW
                 </span>
               )}
             </div>
@@ -340,7 +340,7 @@ export default function PaperExamPage({
               </div>
               <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
                 <div className="font-mono-tech text-[11px] text-slate-400 uppercase">
-                  Essay Score (Admin)
+                  Essay Score
                 </div>
                 <div className="mt-1 font-mono-tech text-2xl font-bold text-amber-300">
                   {attempt.essayScore}
@@ -509,7 +509,7 @@ export default function PaperExamPage({
                       {ans?.adminFeedback && (
                         <div className="mt-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-200">
                           <span className="font-mono-tech font-bold uppercase text-emerald-300">
-                            Admin Feedback:{" "}
+                            Examiner Feedback:{" "}
                           </span>
                           {ans.adminFeedback}
                         </div>

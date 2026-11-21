@@ -80,7 +80,7 @@ export default function AIPaperStudioPage() {
       });
       const data = await res.json();
       if (res.status === 403 || res.status === 401) {
-        router.push("/login");
+        router.push("/admin/login");
         return;
       }
       if (!res.ok) {

@@ -13,7 +13,6 @@ import {
   Cpu,
   ListChecks,
   FileImage,
-  ShieldCheck,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +22,9 @@ export default async function DashboardPage() {
   if (!session) {
     redirect("/login");
   }
+  if (session.role === "ADMIN") {
+    redirect("/admin");
+  }
 
   const [user, papers, allStudentAttempts] = await Promise.all([
     prisma.user.findUnique({
@@ -30,7 +32,7 @@ export default async function DashboardPage() {
       select: { id: true, name: true, email: true, role: true, indexNumber: true },
     }),
     prisma.paper.findMany({
-      where: session.role === "ADMIN" ? {} : { status: "PUBLISHED" },
+      where: { status: "PUBLISHED" },
       orderBy: { createdAt: "desc" },
       include: {
         questions: { select: { id: true, type: true, maxMarks: true } },
@@ -97,15 +99,6 @@ export default async function DashboardPage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            {user.role === "ADMIN" && (
-              <Link
-                href="/admin"
-                className="inline-flex items-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-4 py-2.5 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500/25"
-              >
-                <ShieldCheck className="h-4 w-4" />
-                Open Admin Core
-              </Link>
-            )}
             <Link
               href="/leaderboard"
               className="inline-flex items-center gap-2 rounded-xl border border-[#00ff88]/35 bg-emerald-500/10 px-4 py-2.5 text-xs font-bold text-emerald-200 transition hover:bg-emerald-500/20"
@@ -135,7 +128,7 @@ export default async function DashboardPage() {
             <div className="mt-2 font-mono-tech text-3xl font-bold text-[#4dffab]">
               {myTotalScore}
             </div>
-            <div className="mt-1 text-xs text-slate-500">MCQ + Allocated Essay</div>
+            <div className="mt-1 text-xs text-slate-500">MCQ + Essay Marks</div>
           </div>
 
           <div className="hud-panel rounded-2xl p-5">
@@ -156,7 +149,7 @@ export default async function DashboardPage() {
             <div className="mt-2 font-mono-tech text-3xl font-bold text-lime-300">
               {pendingReviews}
             </div>
-            <div className="mt-1 text-xs text-slate-500">In Admin grading queue</div>
+            <div className="mt-1 text-xs text-slate-500">Under examiner review</div>
           </div>
         </div>
 
@@ -179,7 +172,7 @@ export default async function DashboardPage() {
                 No published papers yet
               </h3>
               <p className="mt-1 text-sm text-slate-400">
-                Papers created in the Admin AI Paper Studio will appear here automatically.
+                New exam papers will appear here as soon as they are published by your instructor.
               </p>
             </div>
           ) : (

@@ -43,7 +43,7 @@ export default function AdminDashboardPage() {
       const meRes = await fetch("/api/auth/me");
       const meData = await meRes.json();
       if (!meData.user || meData.user.role !== "ADMIN") {
-        router.push("/login");
+        router.push("/admin/login");
         return;
       }
 

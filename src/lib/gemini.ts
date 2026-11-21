@@ -115,40 +115,69 @@ Rules:
     },
   ];
 
-  const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
-    contents,
-    config: {
-      responseMimeType: "application/json",
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          title: { type: Type.STRING },
-          subject: { type: Type.STRING },
-          description: { type: Type.STRING },
-          questions: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                type: { type: Type.STRING, enum: ["MCQ", "ESSAY"] },
-                prompt: { type: Type.STRING },
-                options: {
-                  type: Type.ARRAY,
-                  items: { type: Type.STRING },
+  const candidateModels = [
+    ...(process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL.trim()] : []),
+    "gemini-3.8-flash",
+    "gemini-3.0-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-2.0-flash",
+  ];
+
+  let response: Awaited<ReturnType<typeof ai.models.generateContent>> | null = null;
+  let lastError: unknown = null;
+
+  for (const modelName of candidateModels) {
+    try {
+      response = await ai.models.generateContent({
+        model: modelName,
+        contents,
+        config: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              title: { type: Type.STRING },
+              subject: { type: Type.STRING },
+              description: { type: Type.STRING },
+              questions: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    type: { type: Type.STRING, enum: ["MCQ", "ESSAY"] },
+                    prompt: { type: Type.STRING },
+                    options: {
+                      type: Type.ARRAY,
+                      items: { type: Type.STRING },
+                    },
+                    correctOption: { type: Type.INTEGER },
+                    maxMarks: { type: Type.NUMBER },
+                    markingHint: { type: Type.STRING },
+                  },
+                  required: ["type", "prompt", "maxMarks"],
                 },
-                correctOption: { type: Type.INTEGER },
-                maxMarks: { type: Type.NUMBER },
-                markingHint: { type: Type.STRING },
               },
-              required: ["type", "prompt", "maxMarks"],
             },
+            required: ["title", "subject", "description", "questions"],
           },
         },
-        required: ["title", "subject", "description", "questions"],
-      },
-    },
-  });
+      });
+      break;
+    } catch (err) {
+      lastError = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      // Only fall back to next model if the model ID was not found / unavailable
+      if (!msg.includes("404") && !msg.includes("NOT_FOUND") && !msg.includes("no longer available")) {
+        throw err;
+      }
+    }
+  }
+
+  if (!response) {
+    throw lastError instanceof Error
+      ? lastError
+      : new Error("No compatible Gemini vision model responded.");
+  }
 
   const text = response.text;
   if (!text) {

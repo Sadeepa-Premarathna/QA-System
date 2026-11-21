@@ -33,6 +33,7 @@ export async function POST(request: Request) {
     }
 
     const role = user.role === "ADMIN" ? "ADMIN" : "STUDENT";
+
     const token = await signSessionToken({
       userId: user.id,
       email: user.email,
