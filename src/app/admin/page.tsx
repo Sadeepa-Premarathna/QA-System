@@ -96,7 +96,7 @@ export default function AdminDashboardPage() {
               ADMIN COMMAND CENTER
             </div>
             <h1 className="mt-1 font-display text-3xl font-bold text-white">
-              Q-ENGINE Operations Core
+              ICT Ezy Operations Core
             </h1>
             <p className="mt-1 text-sm text-slate-400">
               Generate papers from screenshots with Gemini AI, allocate essay marks, and control live exams.

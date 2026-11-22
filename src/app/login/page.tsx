@@ -92,7 +92,7 @@ export default function StudentLoginPage() {
         <Link href="/" className="group flex items-center gap-2.5">
           <img
             src="/images/ezy-logo.png?v=2"
-            alt="EZY Logo"
+            alt="ICT Ezy Logo"
             className="h-12 w-auto shrink-0 object-contain drop-shadow-[0_0_10px_rgba(0,255,136,0.25)] transition group-hover:scale-105 sm:h-14"
           />
         </Link>
@@ -199,7 +199,7 @@ export default function StudentLoginPage() {
       <footer className="relative z-20 flex items-center justify-center px-6 py-4">
         <div className="flex items-center gap-2 font-mono-tech text-[11px] text-slate-400">
           <span className="h-1.5 w-1.5 rounded-full bg-[#00ff88] animate-pulse-dot" />
-          Q-ENGINE // STUDENT ARENA ONLINE
+          ICT EZY // STUDENT ARENA ONLINE
         </div>
       </footer>
     </div>

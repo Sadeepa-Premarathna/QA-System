@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "EZY // Technical Assessment & LMS Platform",
+  title: "ICT Ezy // Technical Assessment & LMS Platform",
   description:
-    "Next-generation technical LMS with AI Screenshot-to-Paper extraction, MCQ & Essay Image/PDF assessments, Admin marks allocation, and real-time Telemetry Leaderboard.",
+    "ICT Ezy — Next-generation A/L ICT & Technical LMS with AI Screenshot-to-Paper extraction, MCQ & Essay assessments, and live Telemetry Leaderboard.",
   icons: {
     icon: "/images/ezy-logo.png",
   },

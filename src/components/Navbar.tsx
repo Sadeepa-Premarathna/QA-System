@@ -212,14 +212,19 @@ export default function Navbar() {
           >
             <img
               src="/images/ezy-logo.png?v=2"
-              alt="EZY Logo"
+              alt="ICT Ezy Logo"
               className="h-11 w-auto shrink-0 object-contain drop-shadow-[0_0_10px_rgba(0,255,136,0.25)] transition group-hover:scale-105 sm:h-12"
             />
-            <span className="hidden border-l border-emerald-500/25 pl-3 font-mono-tech text-[10px] tracking-[0.2em] text-slate-400 uppercase sm:inline-block">
-              {user?.role === "ADMIN" || isAdminRoute
-                ? "ADMIN // OPERATIONS"
-                : "TECHNICAL LMS"}
-            </span>
+            <div className="hidden flex-col border-l border-emerald-500/25 pl-3 leading-tight sm:flex">
+              <span className="font-display text-sm font-bold tracking-wide text-white">
+                ICT <span className="text-[#00ff88]">Ezy</span>
+              </span>
+              <span className="font-mono-tech text-[9px] tracking-[0.2em] text-slate-400 uppercase">
+                {user?.role === "ADMIN" || isAdminRoute
+                  ? "ADMIN // OPERATIONS"
+                  : "LMS ARENA"}
+              </span>
+            </div>
           </Link>
 
           {/* Desktop Nav */}

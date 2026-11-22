@@ -321,7 +321,7 @@ export default async function HomePage() {
       <footer className="border-t border-emerald-500/10 bg-[#020503] py-8">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6">
           <div className="font-mono-tech text-xs text-slate-500">
-            Q-ENGINE // TECHNICAL LMS &amp; TELEMETRY ASSESSMENT PLATFORM
+            ICT EZY // TECHNICAL LMS &amp; TELEMETRY ASSESSMENT PLATFORM
           </div>
           <div className="flex items-center gap-6 font-mono-tech text-xs text-slate-500">
             <Link href="/dashboard" className="hover:text-[#00ff88]">

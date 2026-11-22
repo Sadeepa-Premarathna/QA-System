@@ -295,7 +295,7 @@ export default function StudentOnboardingGateway({
             <Link href="/" className="group flex items-center gap-2.5">
               <img
                 src="/images/ezy-logo.png?v=2"
-                alt="EZY Logo"
+                alt="ICT Ezy Logo"
                 className="h-12 w-auto shrink-0 object-contain drop-shadow-[0_0_10px_rgba(0,255,136,0.25)] transition group-hover:scale-105 sm:h-14"
               />
             </Link>

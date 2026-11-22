@@ -261,7 +261,7 @@ export default function MissionStartIntro() {
         <div className="mb-5 flex flex-col items-center">
           <img
             src="/images/ezy-logo.png?v=2"
-            alt="EZY Logo"
+            alt="ICT Ezy Logo"
             className="h-24 w-auto object-contain drop-shadow-[0_0_24px_rgba(0,255,136,0.4)] sm:h-28"
           />
         </div>
@@ -271,7 +271,7 @@ export default function MissionStartIntro() {
         </h1>
 
         <p className="mt-3 font-mono-tech text-xs tracking-[0.22em] text-slate-300 uppercase sm:text-sm">
-          Technical Exam Arena &amp; Live Leaderboard
+          ICT Ezy Exam Arena &amp; Live Leaderboard
         </p>
 
         <button

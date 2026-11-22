@@ -56,7 +56,7 @@ export default function LeaderboardPage() {
               LIVE TELEMETRY RANKINGS
             </div>
             <h1 className="mt-1 font-display text-3xl font-bold text-white sm:text-4xl">
-              Q-ENGINE Leaderboard
+              ICT Ezy Leaderboard
             </h1>
             <p className="mt-1 text-sm text-slate-400">
               Combined auto-graded MCQ scores + Examiner-verified Essay marks in real time.
