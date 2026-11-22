@@ -11,7 +11,6 @@ import {
   Mail,
   Play,
   UserPlus,
-  GraduationCap,
 } from "lucide-react";
 
 export default function StudentLoginPage() {
@@ -53,11 +52,6 @@ export default function StudentLoginPage() {
       setError("Network error. Please try again.");
       setLoading(false);
     }
-  }
-
-  function fillDemoStudent() {
-    setEmail("sadeepa@student.lk");
-    setPassword("student123");
   }
 
   return (
@@ -135,15 +129,6 @@ export default function StudentLoginPage() {
 
           <div className="game-panel-clip hud-panel relative overflow-hidden border border-[#00ff88]/30 p-7 sm:p-8">
             <div className="hud-shimmer-line absolute inset-x-0 top-0 h-[2px]" />
-
-            <button
-              type="button"
-              onClick={fillDemoStudent}
-              className="mb-5 flex w-full items-center justify-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 font-mono-tech text-[11px] font-semibold text-[#4dffab] transition hover:border-[#00ff88] hover:bg-emerald-500/20"
-            >
-              <GraduationCap className="h-4 w-4 text-[#00ff88]" />
-              Autofill Demo Student Account
-            </button>
 
             {error && (
               <div className="mb-4 flex items-center gap-2 rounded-lg border border-rose-500/40 bg-rose-500/15 px-3.5 py-2.5 text-xs text-rose-200">

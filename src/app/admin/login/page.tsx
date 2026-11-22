@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
-import { ShieldCheck, Lock, AlertCircle, ArrowRight, Terminal } from "lucide-react";
+import { ShieldCheck, Lock, AlertCircle, ArrowRight } from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -35,11 +35,6 @@ export default function AdminLoginPage() {
       setError("Network error. Please try again.");
       setLoading(false);
     }
-  }
-
-  function fillDemoAdmin() {
-    setEmail("admin@qengine.lk");
-    setPassword("admin123");
   }
 
   return (
@@ -73,15 +68,6 @@ export default function AdminLoginPage() {
               Authorized staff only. Access AI Paper Studio, Essay Grading Console, and Paper Operations.
             </p>
           </div>
-
-          <button
-            type="button"
-            onClick={fillDemoAdmin}
-            className="mb-6 flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 py-2.5 font-mono-tech text-xs font-semibold text-[#4dffab] transition hover:border-[#00ff88] hover:bg-emerald-500/20"
-          >
-            <Terminal className="h-4 w-4 text-[#00ff88]" />
-            Autofill Demo Admin Credentials
-          </button>
 
           {error && (
             <div className="mb-4 flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">

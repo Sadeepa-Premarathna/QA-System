@@ -14,7 +14,7 @@ export interface ExtractionResult {
   subject: string;
   description: string;
   questions: ExtractedQuestion[];
-  mode: "GEMINI_AI" | "DEMO_FALLBACK";
+  mode: "GEMINI_AI";
   note?: string;
 }
 
@@ -25,66 +25,9 @@ export async function extractQuestionsFromScreenshots(
   const apiKey = process.env.GEMINI_API_KEY?.trim();
 
   if (!apiKey) {
-    // Graceful demo extraction when GEMINI_API_KEY is not configured yet
-    return {
-      title: subjectHint
-        ? `${subjectHint} — Extracted Paper`
-        : "Technical Systems & Logic — Model Paper",
-      subject: subjectHint || "A/L ICT & Engineering",
-      description: `Auto-structured from ${images.length} uploaded paper screenshot(s). Edit any question below or add your GEMINI_API_KEY in .env for live Vision OCR.`,
-      mode: "DEMO_FALLBACK",
-      note: "GEMINI_API_KEY is not set in .env yet. Showing smart demo extraction so you can test the full Paper Studio workflow immediately.",
-      questions: [
-        {
-          type: "MCQ",
-          prompt:
-            "පරිගණක ජාලයක OSI ආකෘතියේ (OSI Model) දත්ත පැකට්ටු routing සිදු කරන ස්ථරය කුමක්ද? / Which layer of the OSI model handles logical addressing and packet routing?",
-          options: [
-            "Data Link Layer (Layer 2)",
-            "Network Layer (Layer 3)",
-            "Transport Layer (Layer 4)",
-            "Session Layer (Layer 5)",
-          ],
-          correctOption: 1,
-          maxMarks: 2,
-          markingHint: "Layer 3 (Network Layer) uses IP addresses for routing.",
-        },
-        {
-          type: "MCQ",
-          prompt:
-            "Binary අගය 101101₂ හි දශමය (Decimal) අගය කුමක්ද? / What is the decimal equivalent of the binary number 101101₂?",
-          options: ["43", "45", "47", "53"],
-          correctOption: 1,
-          maxMarks: 2,
-          markingHint: "32 + 8 + 4 + 1 = 45",
-        },
-        {
-          type: "MCQ",
-          prompt:
-            "Which SQL clause is used to filter aggregated groups after a GROUP BY operation?",
-          options: ["WHERE", "ORDER BY", "HAVING", "DISTINCT"],
-          correctOption: 2,
-          maxMarks: 2,
-          markingHint: "HAVING filters grouped rows; WHERE filters individual rows.",
-        },
-        {
-          type: "ESSAY",
-          prompt:
-            "(a) Normalize the unnormalized student-course table to Third Normal Form (3NF) and clearly show Primary Keys and Foreign Keys.\n(b) පද්ධති ආරක්ෂාව සඳහා Symmetric සහ Asymmetric Encryption අතර වෙනස්කම් රූප සටහනක් ඇසුරින් පැහැදිලි කරන්න. (Upload your handwritten answer as an Image or PDF).",
-          maxMarks: 15,
-          markingHint:
-            "1NF (2m), 2NF (3m), 3NF with PK/FK (4m), Encryption comparison + diagram (6m).",
-        },
-        {
-          type: "ESSAY",
-          prompt:
-            "Design a logic circuit using only NAND gates for the Boolean expression F = A·B + C' and draw its complete truth table. Upload a clear photo or PDF scan of your circuit diagram.",
-          maxMarks: 10,
-          markingHint:
-            "Boolean simplification (3m), NAND-only circuit diagram (4m), accurate 8-row truth table (3m).",
-        },
-      ],
-    };
+    throw new Error(
+      "GEMINI_API_KEY is not configured in .env. Please add your Gemini API key to extract questions from paper screenshots."
+    );
   }
 
   const ai = new GoogleGenAI({ apiKey });
