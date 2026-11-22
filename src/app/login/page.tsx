@@ -91,9 +91,9 @@ export default function StudentLoginPage() {
       <header className="animate-card-reveal relative z-20 flex items-center justify-between px-6 py-5 sm:px-10">
         <Link href="/" className="group flex items-center gap-2.5">
           <img
-            src="/images/logo.png"
+            src="/images/ezy-logo.png?v=2"
             alt="EZY Logo"
-            className="h-9 w-auto object-contain drop-shadow-[0_0_12px_rgba(0,255,136,0.35)] transition group-hover:scale-105"
+            className="h-12 w-auto shrink-0 object-contain drop-shadow-[0_0_10px_rgba(0,255,136,0.25)] transition group-hover:scale-105 sm:h-14"
           />
         </Link>
 

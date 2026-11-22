@@ -211,9 +211,9 @@ export default function Navbar() {
             className="group flex items-center gap-3"
           >
             <img
-              src="/images/logo.png"
+              src="/images/ezy-logo.png?v=2"
               alt="EZY Logo"
-              className="h-9 w-auto object-contain drop-shadow-[0_0_12px_rgba(0,255,136,0.35)] transition group-hover:scale-105 group-hover:drop-shadow-[0_0_18px_rgba(0,255,136,0.6)]"
+              className="h-11 w-auto shrink-0 object-contain drop-shadow-[0_0_10px_rgba(0,255,136,0.25)] transition group-hover:scale-105 sm:h-12"
             />
             <span className="hidden border-l border-emerald-500/25 pl-3 font-mono-tech text-[10px] tracking-[0.2em] text-slate-400 uppercase sm:inline-block">
               {user?.role === "ADMIN" || isAdminRoute

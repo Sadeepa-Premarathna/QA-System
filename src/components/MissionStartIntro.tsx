@@ -258,11 +258,11 @@ export default function MissionStartIntro() {
           phase !== "idle" ? "-translate-x-10 opacity-0" : "translate-x-0 opacity-100"
         }`}
       >
-        <div className="mb-6 flex flex-col items-center gap-3">
+        <div className="mb-5 flex flex-col items-center">
           <img
-            src="/images/logo.png"
+            src="/images/ezy-logo.png?v=2"
             alt="EZY Logo"
-            className="h-14 w-auto object-contain drop-shadow-[0_0_22px_rgba(0,255,136,0.5)] sm:h-16"
+            className="h-24 w-auto object-contain drop-shadow-[0_0_24px_rgba(0,255,136,0.4)] sm:h-28"
           />
         </div>
 

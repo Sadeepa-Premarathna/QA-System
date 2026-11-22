@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description:
     "Next-generation technical LMS with AI Screenshot-to-Paper extraction, MCQ & Essay Image/PDF assessments, Admin marks allocation, and real-time Telemetry Leaderboard.",
   icons: {
-    icon: "/images/logo.png",
+    icon: "/images/ezy-logo.png",
   },
 };
 
