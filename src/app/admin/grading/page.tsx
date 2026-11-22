@@ -33,6 +33,7 @@ interface SubmissionItem {
     prompt: string;
     maxMarks: number;
     markingHint: string | null;
+    referenceImage?: string | null;
   };
   attempt: {
     id: string;
@@ -539,6 +540,15 @@ export default function AdminGradingPage() {
                       <p className="mt-3 whitespace-pre-line text-sm font-medium leading-relaxed text-white">
                         {activeSub.question.prompt}
                       </p>
+                      {activeSub.question.referenceImage && (
+                        <div className="mt-3 overflow-hidden rounded-xl border border-slate-800 bg-slate-950 p-2">
+                          <img
+                            src={activeSub.question.referenceImage}
+                            alt="Question reference diagram"
+                            className="max-h-48 rounded object-contain"
+                          />
+                        </div>
+                      )}
                       {activeSub.question.markingHint && (
                         <div className="mt-3 rounded-xl border border-emerald-500/20 bg-emerald-950/25 px-3.5 py-2.5 text-xs text-emerald-200">
                           <span className="font-mono-tech font-bold uppercase text-[#00ff88]">
@@ -549,11 +559,23 @@ export default function AdminGradingPage() {
                       )}
                     </div>
 
+                    {/* Student Typed Essay Answer */}
+                    {activeSub.textNote && (
+                      <div className="mt-5 rounded-xl border border-[#00ff88]/30 bg-slate-950/85 p-4">
+                        <div className="mb-2 font-mono-tech text-xs font-bold text-[#00ff88] uppercase">
+                          Student Typed Answer
+                        </div>
+                        <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-100">
+                          {activeSub.textNote}
+                        </p>
+                      </div>
+                    )}
+
                     {/* Uploaded Image or PDF Viewer */}
                     <div className="mt-5">
                       <div className="mb-2 flex items-center justify-between">
                         <span className="font-mono-tech text-xs text-slate-400 uppercase">
-                          Student Uploaded Answer ({activeSub.attachmentType || "NONE"})
+                          Student Uploaded File ({activeSub.attachmentType || "NONE"})
                         </span>
                         {activeSub.attachmentUrl && (
                           <a
@@ -585,19 +607,14 @@ export default function AdminGradingPage() {
                             />
                           </div>
                         )
-                      ) : (
+                      ) : !activeSub.textNote ? (
                         <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-6 text-xs text-slate-400">
                           <FileText className="h-5 w-5 text-slate-600" />
-                          Student did not attach an image or PDF file for this question.
+                          Student did not type an answer or attach an image/PDF for this question.
                         </div>
-                      )}
-
-                      {activeSub.textNote && (
-                        <div className="mt-3 rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-2.5 text-xs text-slate-300">
-                          <span className="font-mono-tech text-slate-500 uppercase">
-                            Student Note:{" "}
-                          </span>
-                          {activeSub.textNote}
+                      ) : (
+                        <div className="rounded-xl border border-slate-800 bg-slate-950/50 px-4 py-3 text-xs text-slate-400">
+                          No separate Image/PDF file attached (student submitted a typed answer above).
                         </div>
                       )}
                     </div>

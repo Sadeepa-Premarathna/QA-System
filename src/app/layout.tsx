@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Q-ENGINE // Technical Assessment & LMS Platform",
+  title: "EZY // Technical Assessment & LMS Platform",
   description:
     "Next-generation technical LMS with AI Screenshot-to-Paper extraction, MCQ & Essay Image/PDF assessments, Admin marks allocation, and real-time Telemetry Leaderboard.",
+  icons: {
+    icon: "/images/logo.png",
+  },
 };
 
 export default function RootLayout({

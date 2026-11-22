@@ -205,25 +205,21 @@ export default function Navbar() {
     <>
       <header className="sticky top-0 z-50 border-b border-emerald-500/15 bg-[#030705]/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-          {/* Brand */}
+          {/* Brand Logo */}
           <Link
             href={user?.role === "ADMIN" ? "/admin" : "/"}
             className="group flex items-center gap-3"
           >
-            <div className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-[#00ff88]/40 bg-emerald-500/10 text-[#4dffab] transition group-hover:border-[#33ff9f] group-hover:shadow-[0_0_18px_rgba(0,255,136,0.45)]">
-              <Cpu className="h-5 w-5" />
-              <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-[#00ff88] animate-pulse-dot" />
-            </div>
-            <div className="flex flex-col">
-              <span className="font-display text-base font-bold tracking-wider text-white">
-                Q<span className="text-[#00ff88]">-ENGINE</span>
-              </span>
-              <span className="font-mono-tech text-[10px] tracking-[0.2em] text-slate-400 uppercase">
-                {user?.role === "ADMIN" || isAdminRoute
-                  ? "ADMIN // OPERATIONS"
-                  : "TECHNICAL LMS"}
-              </span>
-            </div>
+            <img
+              src="/images/logo.png"
+              alt="EZY Logo"
+              className="h-9 w-auto object-contain drop-shadow-[0_0_12px_rgba(0,255,136,0.35)] transition group-hover:scale-105 group-hover:drop-shadow-[0_0_18px_rgba(0,255,136,0.6)]"
+            />
+            <span className="hidden border-l border-emerald-500/25 pl-3 font-mono-tech text-[10px] tracking-[0.2em] text-slate-400 uppercase sm:inline-block">
+              {user?.role === "ADMIN" || isAdminRoute
+                ? "ADMIN // OPERATIONS"
+                : "TECHNICAL LMS"}
+            </span>
           </Link>
 
           {/* Desktop Nav */}

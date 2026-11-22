@@ -258,11 +258,12 @@ export default function MissionStartIntro() {
           phase !== "idle" ? "-translate-x-10 opacity-0" : "translate-x-0 opacity-100"
         }`}
       >
-        <div className="mb-5 inline-flex items-center gap-2.5 rounded-full border border-[#00ff88]/35 bg-black/50 px-4 py-1.5 backdrop-blur-md">
-          <Cpu className="h-4 w-4 text-[#00ff88]" />
-          <span className="font-mono-tech text-xs font-bold tracking-[0.25em] text-[#4dffab] uppercase">
-            Q-ENGINE // ARENA
-          </span>
+        <div className="mb-6 flex flex-col items-center gap-3">
+          <img
+            src="/images/logo.png"
+            alt="EZY Logo"
+            className="h-14 w-auto object-contain drop-shadow-[0_0_22px_rgba(0,255,136,0.5)] sm:h-16"
+          />
         </div>
 
         <h1 className="animate-title-glow font-display text-5xl font-black italic tracking-wider text-white sm:text-7xl">

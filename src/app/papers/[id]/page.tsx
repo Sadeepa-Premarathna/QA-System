@@ -477,6 +477,17 @@ export default function PaperExamPage({
                         </span>
                       </div>
 
+                      {ans?.textNote && (
+                        <div className="mt-4 rounded-xl border border-slate-800 bg-slate-950/75 p-4">
+                          <div className="mb-1.5 font-mono-tech text-[10px] font-bold tracking-wider text-[#00ff88] uppercase">
+                            Your Typed Answer
+                          </div>
+                          <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-200">
+                            {ans.textNote}
+                          </p>
+                        </div>
+                      )}
+
                       {ans?.attachmentUrl ? (
                         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
                           <div className="flex items-center gap-3">
@@ -500,11 +511,11 @@ export default function PaperExamPage({
                             <ExternalLink className="h-3.5 w-3.5" />
                           </a>
                         </div>
-                      ) : (
+                      ) : !ans?.textNote ? (
                         <div className="mt-3 text-xs text-slate-500">
-                          No file uploaded for this essay question.
+                          No typed answer or file submitted for this essay question.
                         </div>
-                      )}
+                      ) : null}
 
                       {ans?.adminFeedback && (
                         <div className="mt-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-200">
@@ -530,7 +541,7 @@ export default function PaperExamPage({
   // ======================================================
   const answeredMcqs = Object.keys(mcqAnswers).length;
   const uploadedEssays = Object.values(essayAnswers).filter(
-    (e) => Boolean(e.attachmentUrl)
+    (e) => Boolean(e.attachmentUrl) || Boolean(e.textNote?.trim())
   ).length;
 
   return (
@@ -659,6 +670,26 @@ export default function PaperExamPage({
                       </div>
                     </div>
 
+                    {q.referenceImage && (
+                      <div className="mt-4 overflow-hidden rounded-xl border border-emerald-500/25 bg-slate-950/80 p-3">
+                        <img
+                          src={q.referenceImage}
+                          alt={`Question ${idx + 1} diagram`}
+                          className="mx-auto max-h-72 rounded-lg object-contain"
+                        />
+                        <div className="mt-2 flex justify-end">
+                          <a
+                            href={q.referenceImage}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 font-mono-tech text-[10px] text-[#4dffab] hover:underline"
+                          >
+                            Open Diagram Fullscreen <ExternalLink className="h-3 w-3" />
+                          </a>
+                        </div>
+                      </div>
+                    )}
+
                     <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                       {q.options.map((opt, oIdx) => {
                         const selected = chosen === oIdx;
@@ -735,20 +766,69 @@ export default function PaperExamPage({
                       </span>
                     </div>
 
+                    {q.referenceImage && (
+                      <div className="mt-4 overflow-hidden rounded-xl border border-emerald-500/25 bg-slate-950/80 p-3">
+                        <img
+                          src={q.referenceImage}
+                          alt={`Essay ${idx + 1} diagram`}
+                          className="mx-auto max-h-80 rounded-lg object-contain"
+                        />
+                        <div className="mt-2 flex justify-end">
+                          <a
+                            href={q.referenceImage}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 font-mono-tech text-[10px] text-[#4dffab] hover:underline"
+                          >
+                            Open Diagram Fullscreen <ExternalLink className="h-3 w-3" />
+                          </a>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Direct Typed Essay Answer Area */}
+                    <div className="mt-5">
+                      <div className="mb-1.5 flex items-center justify-between">
+                        <label className="font-mono-tech text-xs font-semibold text-[#4dffab] uppercase">
+                          Option 1 // Type Your Essay Answer Directly
+                        </label>
+                        <span className="font-mono-tech text-[10px] text-slate-400">
+                          {(ans.textNote || "").trim()
+                            ? `${(ans.textNote || "").trim().split(/\s+/).length} words`
+                            : "0 words"}
+                        </span>
+                      </div>
+                      <textarea
+                        rows={6}
+                        value={ans.textNote || ""}
+                        onChange={(e) =>
+                          setEssayAnswers((prev) => ({
+                            ...prev,
+                            [q.id]: {
+                              ...prev[q.id],
+                              textNote: e.target.value,
+                            },
+                          }))
+                        }
+                        placeholder="Type your complete essay answer here (Sinhala or English) — or upload a photo/PDF below, or do both..."
+                        className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 px-4 py-3 text-sm leading-relaxed text-white placeholder-slate-500 outline-none transition focus:border-[#00ff88]"
+                      />
+                    </div>
+
                     {/* Image / PDF Upload Zone */}
                     <div className="mt-5">
                       <label className="mb-2 block font-mono-tech text-xs text-slate-400 uppercase">
-                        Upload Answer Sheet (Image: PNG/JPG/WebP or PDF)
+                        Option 2 // Upload Handwritten Answer Sheet (Image: PNG/JPG/WebP or PDF)
                       </label>
 
-                      <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-emerald-500/30 bg-slate-950/60 px-6 py-8 text-center transition hover:border-[#00ff88] hover:bg-emerald-500/5">
-                        <Upload className="h-8 w-8 text-[#00ff88]" />
+                      <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-emerald-500/30 bg-slate-950/60 px-6 py-7 text-center transition hover:border-[#00ff88] hover:bg-emerald-500/5">
+                        <Upload className="h-7 w-7 text-[#00ff88]" />
                         <span className="mt-2 text-sm font-semibold text-white">
                           {isUploading
                             ? "Uploading answer sheet..."
                             : ans.attachmentUrl
                             ? "Click to replace uploaded file"
-                            : "Click or drop your handwritten Image / PDF answer"}
+                            : "Click or drop your handwritten Image / PDF answer (Optional if typed above)"}
                         </span>
                         <span className="mt-1 font-mono-tech text-[11px] text-slate-400">
                           Supports PNG, JPG, WebP, PDF (Max 15MB)
@@ -798,28 +878,6 @@ export default function PaperExamPage({
                           )}
                         </div>
                       )}
-
-                      {/* Optional Note */}
-                      <div className="mt-4">
-                        <label className="mb-1.5 block font-mono-tech text-[11px] text-slate-400 uppercase">
-                          Optional Note for Examiner
-                        </label>
-                        <textarea
-                          rows={2}
-                          value={ans.textNote || ""}
-                          onChange={(e) =>
-                            setEssayAnswers((prev) => ({
-                              ...prev,
-                              [q.id]: {
-                                ...prev[q.id],
-                                textNote: e.target.value,
-                              },
-                            }))
-                          }
-                          placeholder="Add any clarifying note about your solution..."
-                          className="w-full rounded-xl border border-slate-800 bg-slate-950/70 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-[#00ff88]"
-                        />
-                      </div>
                     </div>
                   </div>
                 );
@@ -898,14 +956,16 @@ export default function PaperExamPage({
                 </div>
                 <div className="grid grid-cols-4 gap-2">
                   {essays.map((q, idx) => {
-                    const hasFile = Boolean(essayAnswers[q.id]?.attachmentUrl);
+                    const hasAns =
+                      Boolean(essayAnswers[q.id]?.attachmentUrl) ||
+                      Boolean(essayAnswers[q.id]?.textNote?.trim());
                     return (
                       <button
                         key={q.id}
                         type="button"
                         onClick={() => setActiveTab("ESSAY")}
                         className={`flex h-9 items-center justify-center rounded-lg border font-mono-tech text-xs font-bold transition ${
-                          hasFile
+                          hasAns
                             ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-200"
                             : "border-slate-800 bg-slate-950/70 text-slate-400 hover:border-slate-600"
                         }`}

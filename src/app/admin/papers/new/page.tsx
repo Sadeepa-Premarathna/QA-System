@@ -26,6 +26,7 @@ interface BuilderQuestion {
   correctOption: number;
   maxMarks: number;
   markingHint: string;
+  referenceImage?: string;
 }
 
 export default function AIPaperStudioPage() {
@@ -46,7 +47,31 @@ export default function AIPaperStudioPage() {
   const [description, setDescription] = useState("");
   const [durationMinutes, setDurationMinutes] = useState(45);
   const [questions, setQuestions] = useState<BuilderQuestion[]>([]);
+  const [uploadingQId, setUploadingQId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  async function handleQuestionImageUpload(questionId: string, file: File) {
+    setUploadingQId(questionId);
+    setError("");
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Failed to upload question image.");
+        return;
+      }
+      updateQuestion(questionId, { referenceImage: data.url });
+    } catch {
+      setError("Network error while uploading question image.");
+    } finally {
+      setUploadingQId(null);
+    }
+  }
 
   function handleFileSelection(selected: FileList | null) {
     if (!selected) return;
@@ -478,9 +503,79 @@ export default function AIPaperStudioPage() {
                     onChange={(e) =>
                       updateQuestion(q.id, { prompt: e.target.value })
                     }
-                    placeholder="Enter question text (Sinhala or English)..."
+                    placeholder="Enter question text (Sinhala or English) — or attach a question image below..."
                     className="mt-3 w-full rounded-xl border border-slate-800 bg-slate-900/70 px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#00ff88]"
                   />
+
+                  {/* Question Image Attachment (for diagrams / hard-to-OCR questions) */}
+                  <div className="mt-3 rounded-xl border border-slate-800/90 bg-slate-900/40 p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono-tech text-[11px] text-slate-400 uppercase">
+                        Question Image / Diagram (Optional — use if AI couldn&apos;t read a diagram or formula)
+                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#00ff88]/35 bg-emerald-500/10 px-3 py-1.5 font-mono-tech text-[11px] font-bold text-[#4dffab] transition hover:bg-emerald-500/20">
+                          <Upload className="h-3.5 w-3.5" />
+                          {uploadingQId === q.id
+                            ? "Uploading..."
+                            : q.referenceImage
+                            ? "Replace Image"
+                            : "Upload Question Image"}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) handleQuestionImageUpload(q.id, file);
+                            }}
+                          />
+                        </label>
+                        {q.referenceImage && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateQuestion(q.id, { referenceImage: undefined })
+                            }
+                            className="rounded-lg border border-rose-500/35 bg-rose-500/10 px-2.5 py-1.5 font-mono-tech text-[11px] text-rose-300 hover:bg-rose-500/20"
+                          >
+                            Remove
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Quick pick from already-uploaded source paper screenshots */}
+                    {sourceImages.length > 0 && !q.referenceImage && (
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <span className="font-mono-tech text-[10px] text-slate-500">
+                          OR ATTACH SOURCE SCREENSHOT:
+                        </span>
+                        {sourceImages.map((srcUrl, sIdx) => (
+                          <button
+                            key={sIdx}
+                            type="button"
+                            onClick={() =>
+                              updateQuestion(q.id, { referenceImage: srcUrl })
+                            }
+                            className="rounded border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono-tech text-[10px] text-slate-300 hover:border-[#00ff88] hover:text-[#4dffab]"
+                          >
+                            Screenshot #{sIdx + 1}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {q.referenceImage && (
+                      <div className="mt-3 overflow-hidden rounded-lg border border-emerald-500/30 bg-slate-950 p-2">
+                        <img
+                          src={q.referenceImage}
+                          alt={`Question ${idx + 1} visual`}
+                          className="max-h-56 rounded object-contain"
+                        />
+                      </div>
+                    )}
+                  </div>
 
                   {/* MCQ Options Editor */}
                   {q.type === "MCQ" && (

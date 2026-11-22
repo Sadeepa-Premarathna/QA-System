@@ -30,6 +30,7 @@ export async function GET(request: Request) {
             prompt: true,
             maxMarks: true,
             markingHint: true,
+            referenceImage: true,
           },
         },
         attempt: {

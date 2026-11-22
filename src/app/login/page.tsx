@@ -95,13 +95,12 @@ export default function StudentLoginPage() {
 
       {/* Minimal Game Top Bar (Identical to Create Account Page) */}
       <header className="animate-card-reveal relative z-20 flex items-center justify-between px-6 py-5 sm:px-10">
-        <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#00ff88]/50 bg-[#00ff88]/10 text-[#00ff88]">
-            <Cpu className="h-5 w-5" />
-          </div>
-          <span className="font-display text-lg font-black italic tracking-widest text-white">
-            Q<span className="text-[#00ff88]">-ENGINE</span>
-          </span>
+        <Link href="/" className="group flex items-center gap-2.5">
+          <img
+            src="/images/logo.png"
+            alt="EZY Logo"
+            className="h-9 w-auto object-contain drop-shadow-[0_0_12px_rgba(0,255,136,0.35)] transition group-hover:scale-105"
+          />
         </Link>
 
         <div className="flex items-center gap-3">
