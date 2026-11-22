@@ -64,12 +64,12 @@ export default function LeaderboardPage() {
           </div>
 
           {/* Paper Filter */}
-          <div className="flex items-center gap-2.5">
-            <Filter className="h-4 w-4 text-[#00ff88]" />
+          <div className="flex w-full items-center gap-2.5 sm:w-auto">
+            <Filter className="h-4 w-4 shrink-0 text-[#00ff88]" />
             <select
               value={selectedPaper}
               onChange={(e) => setSelectedPaper(e.target.value)}
-              className="rounded-xl border border-emerald-500/30 bg-[#07110c] px-4 py-2.5 text-xs font-semibold text-white outline-none focus:border-[#00ff88]"
+              className="w-full max-w-full truncate rounded-xl border border-emerald-500/30 bg-[#07110c] px-3.5 py-2.5 text-xs font-semibold text-white outline-none focus:border-[#00ff88] sm:w-64"
             >
               <option value="ALL">All Papers (Global Ranking)</option>
               {papers.map((p) => (
@@ -158,8 +158,70 @@ export default function LeaderboardPage() {
           </div>
         )}
 
-        {/* Full Telemetry Table */}
-        <div className="hud-panel mt-10 overflow-hidden rounded-2xl">
+        {/* Mobile Cards View (< md) */}
+        <div className="mt-8 space-y-3 md:hidden">
+          {loading ? (
+            <div className="hud-panel rounded-2xl p-8 text-center font-mono-tech text-xs text-slate-400">
+              SYNCING LEADERBOARD TELEMETRY...
+            </div>
+          ) : rows.length === 0 ? (
+            <div className="hud-panel rounded-2xl p-8 text-center text-sm text-slate-400">
+              No ranked submissions for this selection yet.
+            </div>
+          ) : (
+            rows.map((r) => (
+              <div key={r.userId} className="hud-panel rounded-2xl p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-mono-tech text-xs font-bold ${
+                        r.rank === 1
+                          ? "bg-amber-400 text-slate-950"
+                          : r.rank === 2
+                          ? "bg-[#00ff88] text-slate-950"
+                          : r.rank === 3
+                          ? "bg-emerald-400 text-slate-950"
+                          : "bg-slate-800 text-slate-300"
+                      }`}
+                    >
+                      #{r.rank}
+                    </span>
+                    <div>
+                      <div className="font-semibold text-white">{r.name}</div>
+                      <div className="font-mono-tech text-[11px] text-slate-400">
+                        {r.indexNumber} • {r.papersCompleted} Paper
+                        {r.papersCompleted !== 1 ? "s" : ""}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-mono-tech text-lg font-bold text-[#4dffab]">
+                      {r.totalScore}
+                      <span className="text-xs font-normal text-slate-500">
+                        /{r.maxPossibleScore}
+                      </span>
+                    </div>
+                    <div className="font-mono-tech text-[10px] text-slate-400">
+                      {r.accuracyPercent}% ACC
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-3 flex items-center justify-between border-t border-slate-800/80 pt-2.5 font-mono-tech text-[11px]">
+                  <span className="text-lime-300">MCQ: {r.mcqScore}</span>
+                  <span className="text-emerald-300">ESSAY: {r.essayScore}</span>
+                  {r.pendingEssays > 0 ? (
+                    <span className="text-amber-300">{r.pendingEssays} pending</span>
+                  ) : (
+                    <span className="text-slate-500">GRADED</span>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Full Telemetry Table (Desktop >= md) */}
+        <div className="hud-panel mt-10 hidden overflow-hidden rounded-2xl md:block">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>

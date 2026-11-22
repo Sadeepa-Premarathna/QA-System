@@ -90,7 +90,7 @@ export default function MissionStartIntro() {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#020604] text-slate-100 select-none">
+    <div className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-[#020604] text-slate-100 select-none">
       {/* Fullscreen Technical Video Background */}
       <video
         autoPlay
@@ -140,10 +140,8 @@ export default function MissionStartIntro() {
 
             {/* Sleek Neon Cyber Supercar */}
             <svg
-              width="460"
-              height="170"
               viewBox="0 0 460 170"
-              className="relative z-10 overflow-visible drop-shadow-[0_14px_28px_rgba(0,255,136,0.45)]"
+              className="relative z-10 h-auto w-[270px] overflow-visible drop-shadow-[0_14px_28px_rgba(0,255,136,0.45)] sm:w-[380px] md:w-[460px]"
             >
               {/* Headlight Cone Beam */}
               <polygon
@@ -262,22 +260,22 @@ export default function MissionStartIntro() {
           <img
             src="/images/ezy-logo.png?v=2"
             alt="ICT Ezy Logo"
-            className="h-24 w-auto object-contain drop-shadow-[0_0_24px_rgba(0,255,136,0.4)] sm:h-28"
+            className="h-20 w-auto object-contain drop-shadow-[0_0_24px_rgba(0,255,136,0.4)] sm:h-28"
           />
         </div>
 
-        <h1 className="animate-title-glow font-display text-5xl font-black italic tracking-wider text-white sm:text-7xl">
+        <h1 className="animate-title-glow font-display text-4xl font-black italic tracking-wider text-white sm:text-6xl md:text-7xl">
           READY TO <span className="text-[#00ff88]">PLAY?</span>
         </h1>
 
-        <p className="mt-3 font-mono-tech text-xs tracking-[0.22em] text-slate-300 uppercase sm:text-sm">
+        <p className="mt-3 font-mono-tech text-[11px] tracking-[0.18em] text-slate-300 uppercase sm:text-sm sm:tracking-[0.22em]">
           ICT Ezy Exam Arena &amp; Live Leaderboard
         </p>
 
         <button
           type="button"
           onClick={handleStartMission}
-          className="game-panel-clip group relative mt-10 inline-flex items-center gap-3.5 bg-[#00ff88] px-10 py-4 font-display text-lg font-black italic tracking-[0.18em] text-slate-950 uppercase transition-all duration-200 hover:scale-105 hover:bg-[#33ff9f] active:scale-95 glow-neon"
+          className="game-panel-clip group relative mt-8 inline-flex items-center gap-3 bg-[#00ff88] px-8 py-3.5 font-display text-base font-black italic tracking-[0.16em] text-slate-950 uppercase transition-all duration-200 hover:scale-105 hover:bg-[#33ff9f] active:scale-95 glow-neon sm:mt-10 sm:px-10 sm:py-4 sm:text-lg"
         >
           <Play className="h-5 w-5 fill-slate-950 transition-transform duration-200 group-hover:translate-x-1" />
           START MISSION

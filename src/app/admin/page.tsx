@@ -182,7 +182,70 @@ export default function AdminDashboardPage() {
             </Link>
           </div>
 
-          <div className="hud-panel overflow-hidden rounded-2xl">
+          {/* Mobile Paper Cards (< md) */}
+          <div className="space-y-3 md:hidden">
+            {loading ? (
+              <div className="hud-panel rounded-2xl p-8 text-center font-mono-tech text-xs text-slate-400">
+                LOADING PAPERS...
+              </div>
+            ) : papers.length === 0 ? (
+              <div className="hud-panel rounded-2xl p-8 text-center text-sm text-slate-400">
+                No papers created yet. Launch AI Paper Studio to create one!
+              </div>
+            ) : (
+              papers.map((p) => (
+                <div key={p.id} className="hud-panel rounded-2xl p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-mono-tech text-[10px] text-[#4dffab]">
+                        {p.subject}
+                      </span>
+                      <div className="mt-1.5 font-semibold text-white">
+                        {p.title}
+                      </div>
+                      <div className="mt-1 font-mono-tech text-[11px] text-slate-400">
+                        {p.mcqCount} MCQ • {p.essayCount} Essay • {p.totalMarks} pts • {p.attemptsCount} attempts
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-3 flex items-center justify-between border-t border-slate-800 pt-3">
+                    <button
+                      onClick={() => toggleStatus(p)}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono-tech text-[11px] font-bold ${
+                        p.status === "PUBLISHED"
+                          ? "bg-emerald-500/15 text-emerald-300"
+                          : "bg-slate-800 text-slate-400"
+                      }`}
+                    >
+                      {p.status === "PUBLISHED" ? (
+                        <ToggleRight className="h-4 w-4" />
+                      ) : (
+                        <ToggleLeft className="h-4 w-4" />
+                      )}
+                      {p.status}
+                    </button>
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href={`/papers/${p.id}`}
+                        className="rounded-lg border border-slate-700 bg-slate-900/70 p-2 text-slate-300"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Link>
+                      <button
+                        onClick={() => deletePaper(p.id)}
+                        className="rounded-lg border border-slate-700 bg-slate-900/70 p-2 text-rose-400"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop Papers Table (>= md) */}
+          <div className="hud-panel hidden overflow-hidden rounded-2xl md:block">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>

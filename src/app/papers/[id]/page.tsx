@@ -549,24 +549,24 @@ export default function PaperExamPage({
       <Navbar />
 
       {/* Sticky Exam Telemetry Sub-bar */}
-      <div className="sticky top-16 z-40 border-b border-emerald-500/15 bg-[#050d09]/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <div>
+      <div className="sticky top-16 z-40 border-b border-emerald-500/15 bg-[#050d09]/92 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0">
             <div className="font-mono-tech text-[10px] tracking-widest text-[#00ff88] uppercase">
               {paper.subject} // ACTIVE SESSION
             </div>
-            <h1 className="font-display text-base font-bold text-white sm:text-lg">
+            <h1 className="truncate font-display text-sm font-bold text-white sm:text-lg">
               {paper.title}
             </h1>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end sm:gap-3">
             {/* Section Switcher */}
             <div className="flex rounded-xl border border-slate-800 bg-slate-950/80 p-1">
               {mcqs.length > 0 && (
                 <button
                   onClick={() => setActiveTab("MCQ")}
-                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                  className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition sm:px-3 sm:text-xs ${
                     activeTab === "MCQ"
                       ? "bg-[#00ff88] text-slate-950"
                       : "text-slate-400 hover:text-white"
@@ -579,7 +579,7 @@ export default function PaperExamPage({
               {essays.length > 0 && (
                 <button
                   onClick={() => setActiveTab("ESSAY")}
-                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                  className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition sm:px-3 sm:text-xs ${
                     activeTab === "ESSAY"
                       ? "bg-emerald-400 text-slate-950"
                       : "text-slate-400 hover:text-white"
@@ -591,26 +591,28 @@ export default function PaperExamPage({
               )}
             </div>
 
-            {/* Live Timer */}
-            <div
-              className={`flex items-center gap-2 rounded-xl border px-3.5 py-2 font-mono-tech text-sm font-bold ${
-                secondsLeft < 300
-                  ? "border-rose-500/50 bg-rose-500/15 text-rose-300"
-                  : "border-[#00ff88]/35 bg-emerald-500/10 text-[#4dffab]"
-              }`}
-            >
-              <Clock className="h-4 w-4" />
-              {formatTimer(secondsLeft)}
-            </div>
+            <div className="flex items-center gap-2">
+              {/* Live Timer */}
+              <div
+                className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 font-mono-tech text-xs font-bold sm:px-3.5 sm:py-2 sm:text-sm ${
+                  secondsLeft < 300
+                    ? "border-rose-500/50 bg-rose-500/15 text-rose-300"
+                    : "border-[#00ff88]/35 bg-emerald-500/10 text-[#4dffab]"
+                }`}
+              >
+                <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                {formatTimer(secondsLeft)}
+              </div>
 
-            <button
-              onClick={handleSubmitExam}
-              disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-400 px-4 py-2 text-xs font-bold text-slate-950 transition hover:bg-emerald-300 disabled:opacity-50"
-            >
-              <Send className="h-3.5 w-3.5" />
-              {submitting ? "Submitting..." : "Submit Paper"}
-            </button>
+              <button
+                onClick={handleSubmitExam}
+                disabled={submitting}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-400 px-3.5 py-2 text-xs font-bold text-slate-950 transition hover:bg-emerald-300 disabled:opacity-50 sm:px-4"
+              >
+                <Send className="h-3.5 w-3.5" />
+                {submitting ? "Submitting..." : "Submit"}
+              </button>
+            </div>
           </div>
         </div>
       </div>

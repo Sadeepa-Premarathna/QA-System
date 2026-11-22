@@ -20,14 +20,15 @@
     scroll-behavior: smooth;
     background-color: var(--bg-obsidian);
     color: #e6f4ec;
+    overflow-x: clip;
   }
 
   body {
     background-color: var(--bg-obsidian);
     color: #e6f4ec;
     font-family: "Inter", "Noto Sans Sinhala", system-ui, -apple-system, sans-serif;
-    min-height: 100vh;
-    overflow-x: hidden;
+    min-height: 100dvh;
+    overflow-x: clip;
   }
 
   ::-webkit-scrollbar {

@@ -454,7 +454,7 @@ export default function Navbar() {
 
       {/* LIVE FLOATING NOTIFICATION TOAST WHEN NEW MARKS ARRIVE */}
       {liveToast && (
-        <div className="animate-card-reveal fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl border border-[#00ff88]/60 bg-[#05120b]/95 p-4 shadow-[0_0_32px_rgba(0,255,136,0.35)] backdrop-blur-xl">
+        <div className="animate-card-reveal fixed bottom-4 left-4 right-4 z-50 rounded-2xl border border-[#00ff88]/60 bg-[#05120b]/95 p-4 shadow-[0_0_32px_rgba(0,255,136,0.35)] backdrop-blur-xl sm:bottom-5 sm:left-auto sm:right-5 sm:max-w-sm">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#00ff88]/20 text-[#00ff88]">

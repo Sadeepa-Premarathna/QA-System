@@ -594,7 +594,7 @@ export default function AdminGradingPage() {
                           <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
                             <iframe
                               src={activeSub.attachmentUrl}
-                              className="h-[420px] w-full"
+                              className="h-[300px] w-full sm:h-[420px]"
                               title="Student PDF Submission"
                             />
                           </div>

@@ -55,7 +55,7 @@ export default function StudentLoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#020604] text-slate-100">
+    <div className="relative flex min-h-[100dvh] flex-col justify-between overflow-hidden bg-[#020604] text-slate-100">
       {/* Fullscreen Video Background */}
       <video
         autoPlay
@@ -88,26 +88,26 @@ export default function StudentLoginPage() {
       )}
 
       {/* Minimal Game Top Bar (Identical to Create Account Page) */}
-      <header className="animate-card-reveal relative z-20 flex items-center justify-between px-6 py-5 sm:px-10">
-        <Link href="/" className="group flex items-center gap-2.5">
+      <header className="animate-card-reveal relative z-20 flex items-center justify-between gap-2 px-4 py-4 sm:px-10 sm:py-5">
+        <Link href="/" className="group flex items-center gap-2">
           <img
             src="/images/ezy-logo.png?v=2"
             alt="ICT Ezy Logo"
-            className="h-12 w-auto shrink-0 object-contain drop-shadow-[0_0_10px_rgba(0,255,136,0.25)] transition group-hover:scale-105 sm:h-14"
+            className="h-9 w-auto shrink-0 object-contain drop-shadow-[0_0_10px_rgba(0,255,136,0.25)] transition group-hover:scale-105 sm:h-12"
           />
         </Link>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <Link
             href="/leaderboard"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-black/40 px-3.5 py-2 font-mono-tech text-xs font-semibold text-slate-200 backdrop-blur-md transition hover:border-amber-400/50 hover:text-amber-300"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 font-mono-tech text-[11px] font-semibold text-slate-200 backdrop-blur-md transition hover:border-amber-400/50 hover:text-amber-300 sm:px-3.5 sm:text-xs"
           >
             <Trophy className="h-3.5 w-3.5 text-amber-400" />
-            Leaderboard
+            <span className="hidden xs:inline sm:inline">Leaderboard</span>
           </Link>
           <Link
             href="/register"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#00ff88]/40 bg-[#00ff88]/10 px-4 py-2 font-mono-tech text-xs font-bold text-[#4dffab] backdrop-blur-md transition hover:border-[#00ff88] hover:bg-[#00ff88]/20"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#00ff88]/40 bg-[#00ff88]/10 px-3 py-2 font-mono-tech text-[11px] font-bold text-[#4dffab] backdrop-blur-md transition hover:border-[#00ff88] hover:bg-[#00ff88]/20 sm:px-4 sm:text-xs"
           >
             <UserPlus className="h-3.5 w-3.5" />
             Create Account
