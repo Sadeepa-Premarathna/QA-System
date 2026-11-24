@@ -38,6 +38,7 @@ export default function AIPaperStudioPage() {
   const [sourceImages, setSourceImages] = useState<string[]>([]);
   const [subjectHint, setSubjectHint] = useState("");
   const [extracting, setExtracting] = useState(false);
+  const [addingDirect, setAddingDirect] = useState(false);
   const [extractionNote, setExtractionNote] = useState("");
   const [error, setError] = useState("");
 
@@ -153,6 +154,79 @@ export default function AIPaperStudioPage() {
       setError("Network error during AI extraction.");
     } finally {
       setExtracting(false);
+    }
+  }
+
+  async function handleAddScreenshotsDirectly(asType: "MCQ" | "ESSAY") {
+    if (files.length === 0) {
+      setError("Please upload at least one question image first.");
+      return;
+    }
+    setError("");
+    setExtractionNote("");
+    setAddingDirect(true);
+    try {
+      const uploadedUrls: string[] = [];
+      for (const f of files) {
+        const formData = new FormData();
+        formData.append("file", f);
+        const res = await fetch("/api/upload", {
+          method: "POST",
+          body: formData,
+        });
+        if (res.status === 401 || res.status === 403) {
+          router.push("/login");
+          return;
+        }
+        const data = await res.json();
+        if (!res.ok) {
+          setError(data.error || `Failed to upload ${f.name}`);
+          setAddingDirect(false);
+          return;
+        }
+        uploadedUrls.push(data.url);
+      }
+
+      if (!title.trim()) {
+        setTitle(
+          subjectHint.trim()
+            ? `${subjectHint.trim()} — Model Paper`
+            : "ICT Model Paper"
+        );
+      }
+      if (!subject.trim()) {
+        setSubject(subjectHint.trim() || "O/L ICT");
+      }
+
+      setSourceImages((prev) => [...prev, ...uploadedUrls]);
+
+      const newQuestions: BuilderQuestion[] = uploadedUrls.map((url, idx) => ({
+        id: `img-q-${Date.now()}-${idx}`,
+        type: asType,
+        prompt:
+          asType === "MCQ"
+            ? `Question ${questions.length + idx + 1} — Refer to the image below and select the correct answer.`
+            : `Essay Question ${questions.length + idx + 1} — Refer to the image below and submit your answer.`,
+        options:
+          asType === "MCQ"
+            ? ["Option 1", "Option 2", "Option 3", "Option 4"]
+            : [],
+        correctOption: 0,
+        maxMarks: asType === "MCQ" ? 2 : 10,
+        markingHint: "",
+        referenceImage: url,
+      }));
+
+      setQuestions((prev) => [...prev, ...newQuestions]);
+      setFiles([]);
+      setPreviews([]);
+      setExtractionNote(
+        `Added ${newQuestions.length} ${asType} question(s) directly from your images! Pick the correct answers / marks below and publish.`
+      );
+    } catch {
+      setError("Network error while uploading question images.");
+    } finally {
+      setAddingDirect(false);
     }
   }
 
@@ -310,17 +384,42 @@ export default function AIPaperStudioPage() {
                 />
               </div>
 
-              <button
-                type="button"
-                onClick={handleRunExtraction}
-                disabled={extracting || files.length === 0}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#00ff88] py-3 text-xs font-bold text-slate-950 transition hover:bg-[#33ff9f] disabled:opacity-50 glow-cyan"
-              >
-                <Sparkles className="h-4 w-4" />
-                {extracting
-                  ? "Analyzing Screenshots..."
-                  : `Extract Questions (${files.length})`}
-              </button>
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={handleRunExtraction}
+                  disabled={extracting || addingDirect || files.length === 0}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#00ff88] py-3 text-xs font-bold text-slate-950 transition hover:bg-[#33ff9f] disabled:opacity-50 glow-neon"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  {extracting
+                    ? "Analyzing with AI..."
+                    : `Extract with AI (${files.length})`}
+                </button>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleAddScreenshotsDirectly("MCQ")}
+                    disabled={extracting || addingDirect || files.length === 0}
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-[#00ff88]/40 bg-emerald-500/10 py-2.5 text-[11px] font-bold text-[#4dffab] transition hover:bg-emerald-500/20 disabled:opacity-40"
+                    title="Add each uploaded image directly as an MCQ question without using AI"
+                  >
+                    <ListChecks className="h-3.5 w-3.5" />
+                    {addingDirect ? "Adding..." : "As Image MCQs"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleAddScreenshotsDirectly("ESSAY")}
+                    disabled={extracting || addingDirect || files.length === 0}
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-500/10 py-2.5 text-[11px] font-bold text-amber-300 transition hover:bg-amber-500/20 disabled:opacity-40"
+                    title="Add each uploaded image directly as an Essay question without using AI"
+                  >
+                    <FileImage className="h-3.5 w-3.5" />
+                    {addingDirect ? "Adding..." : "As Image Essays"}
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 

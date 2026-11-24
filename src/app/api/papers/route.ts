@@ -110,7 +110,9 @@ export async function POST(request: Request) {
             ) => ({
               orderIndex: idx + 1,
               type: q.type === "ESSAY" ? "ESSAY" : "MCQ",
-              prompt: String(q.prompt || "").trim(),
+              prompt:
+                String(q.prompt || "").trim() ||
+                (q.referenceImage ? "Refer to the question image below." : ""),
               options:
                 q.type === "MCQ"
                   ? JSON.stringify(
