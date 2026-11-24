@@ -3,6 +3,27 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { signSessionToken, setSessionCookie } from "@/lib/auth";
 
+async function ensureDefaultAdmin() {
+  const adminCount = await prisma.user.count({ where: { role: "ADMIN" } });
+  if (adminCount > 0) return;
+
+  const adminEmail = (process.env.ADMIN_EMAIL || "admin@qengine.lk").trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD || "admin123";
+  const passwordHash = await bcrypt.hash(adminPassword, 10);
+
+  await prisma.user.upsert({
+    where: { email: adminEmail },
+    update: {},
+    create: {
+      name: "System Administrator",
+      email: adminEmail,
+      passwordHash,
+      role: "ADMIN",
+      indexNumber: "ADM-001",
+    },
+  });
+}
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
@@ -15,6 +36,9 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+
+    // Automatically bootstrap Admin on a brand-new cloud PostgreSQL database
+    await ensureDefaultAdmin();
 
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user) {

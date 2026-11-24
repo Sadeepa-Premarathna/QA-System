@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
-import { writeFile, mkdir } from "fs/promises";
-import path from "path";
-import crypto from "crypto";
 import { getSession } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
 const ALLOWED_IMAGE_TYPES = new Set([
   "image/jpeg",
@@ -12,7 +10,7 @@ const ALLOWED_IMAGE_TYPES = new Set([
   "image/svg+xml",
 ]);
 const ALLOWED_PDF_TYPES = new Set(["application/pdf"]);
-const MAX_SIZE_BYTES = 15 * 1024 * 1024; // 15MB
+const MAX_SIZE_BYTES = 10 * 1024 * 1024; // 10MB (Vercel-safe)
 
 export async function POST(request: Request) {
   try {
@@ -30,7 +28,7 @@ export async function POST(request: Request) {
 
     if (file.size > MAX_SIZE_BYTES) {
       return NextResponse.json(
-        { error: "File exceeds 15MB limit." },
+        { error: "File exceeds 10MB limit." },
         { status: 400 }
       );
     }
@@ -44,18 +42,20 @@ export async function POST(request: Request) {
       );
     }
 
-    const ext = path.extname(file.name) || (isPdf ? ".pdf" : ".png");
-    const safeName = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}${ext.toLowerCase()}`;
-    const uploadDir = path.join(process.cwd(), "public", "uploads");
-    await mkdir(uploadDir, { recursive: true });
-
     const buffer = Buffer.from(await file.arrayBuffer());
-    await writeFile(path.join(uploadDir, safeName), buffer);
+    const stored = await prisma.storedFile.create({
+      data: {
+        filename: file.name,
+        mimeType: file.type,
+        data: buffer,
+      },
+      select: { id: true, filename: true },
+    });
 
     return NextResponse.json({
-      url: `/uploads/${safeName}`,
+      url: `/api/files/${stored.id}`,
       type: isPdf ? "PDF" : "IMAGE",
-      filename: file.name,
+      filename: stored.filename,
     });
   } catch (error) {
     console.error("Upload error:", error);

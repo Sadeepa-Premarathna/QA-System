@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
-import { writeFile, mkdir } from "fs/promises";
-import path from "path";
-import crypto from "crypto";
 import { getSession } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { extractQuestionsFromScreenshots } from "@/lib/gemini";
 
 export async function POST(request: Request) {
@@ -23,22 +21,26 @@ export async function POST(request: Request) {
       );
     }
 
-    const uploadDir = path.join(process.cwd(), "public", "uploads");
-    await mkdir(uploadDir, { recursive: true });
-
     const savedUrls: string[] = [];
     const imagePayloads: Array<{ base64: string; mimeType: string; filename: string }> = [];
 
     for (const file of files) {
       const buffer = Buffer.from(await file.arrayBuffer());
-      const ext = path.extname(file.name) || ".png";
-      const safeName = `paper-${Date.now()}-${crypto.randomBytes(5).toString("hex")}${ext.toLowerCase()}`;
-      await writeFile(path.join(uploadDir, safeName), buffer);
-      savedUrls.push(`/uploads/${safeName}`);
+      const mimeType = file.type || "image/png";
+
+      const stored = await prisma.storedFile.create({
+        data: {
+          filename: file.name,
+          mimeType,
+          data: buffer,
+        },
+        select: { id: true },
+      });
+      savedUrls.push(`/api/files/${stored.id}`);
 
       imagePayloads.push({
         base64: buffer.toString("base64"),
-        mimeType: file.type || "image/png",
+        mimeType,
         filename: file.name,
       });
     }
