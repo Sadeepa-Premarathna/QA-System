@@ -5,6 +5,7 @@ import { getSession } from "@/lib/auth";
 import Navbar from "@/components/Navbar";
 import MissionStartIntro from "@/components/MissionStartIntro";
 import BackgroundVideo from "@/components/BackgroundVideo";
+import SeminarAdSection from "@/components/SeminarAdSection";
 import {
   ArrowRight,
   Trophy,
@@ -255,6 +256,9 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* FEATURED SEMINAR AD BANNER + AUTO-POPUP ON EVERY STUDENT LOGIN */}
+      <SeminarAdSection />
 
       {/* STUDENT MISSION CARDS SECTION */}
       <section className="tech-grid-bg relative py-20">

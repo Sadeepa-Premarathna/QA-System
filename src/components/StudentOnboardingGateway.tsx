@@ -65,6 +65,9 @@ export default function StudentOnboardingGateway({
         return;
       }
 
+      try {
+        sessionStorage.setItem("ictezy_show_seminar_ad", "1");
+      } catch {}
       setLaunching(true);
       setTimeout(() => {
         router.push("/");

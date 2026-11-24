@@ -41,6 +41,11 @@ export default function StudentLoginPage() {
       }
 
       const isAdmin = data.user?.role === "ADMIN";
+      if (!isAdmin) {
+        try {
+          sessionStorage.setItem("ictezy_show_seminar_ad", "1");
+        } catch {}
+      }
       setPlayerName(data.user?.name || "PLAYER");
       setLaunchSubtitle(isAdmin ? "ENTERING ADMIN CORE..." : "ENTERING EXAM ARENA...");
       setLaunching(true);
