@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import Navbar from "@/components/Navbar";
 import MissionStartIntro from "@/components/MissionStartIntro";
+import BackgroundVideo from "@/components/BackgroundVideo";
 import {
   ArrowRight,
   Trophy,
@@ -87,15 +88,7 @@ export default async function HomePage() {
 
       {/* HERO SECTION WITH TECHNICAL VIDEO BACKGROUND */}
       <section className="relative flex min-h-[calc(100vh-4rem)] items-center overflow-hidden border-b border-emerald-500/15">
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="absolute inset-0 h-full w-full object-cover opacity-55"
-        >
-          <source src="/videos/hero-bg.mp4" type="video/mp4" />
-        </video>
+        <BackgroundVideo className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-55" />
 
         <div className="absolute inset-0 bg-gradient-to-b from-[#030705]/70 via-[#030705]/55 to-[#030705]" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#030705]/92 via-[#030705]/45 to-[#030705]/85" />

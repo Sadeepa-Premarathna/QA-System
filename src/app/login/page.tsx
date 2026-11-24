@@ -5,13 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
-  Cpu,
   Trophy,
   Lock,
   Mail,
   Play,
   UserPlus,
 } from "lucide-react";
+import BackgroundVideo from "@/components/BackgroundVideo";
 
 export default function StudentLoginPage() {
   const router = useRouter();
@@ -57,15 +57,7 @@ export default function StudentLoginPage() {
   return (
     <div className="relative flex min-h-[100dvh] flex-col justify-between overflow-hidden bg-[#020604] text-slate-100">
       {/* Fullscreen Video Background */}
-      <video
-        autoPlay
-        loop
-        muted
-        playsInline
-        className="animate-ken-burns pointer-events-none fixed inset-0 h-full w-full object-cover opacity-55"
-      >
-        <source src="/videos/hero-bg.mp4" type="video/mp4" />
-      </video>
+      <BackgroundVideo className="animate-ken-burns pointer-events-none fixed inset-0 h-full w-full object-cover opacity-55" />
 
       {/* Clean Dark Vignette */}
       <div className="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#020604]/80 via-[#020604]/50 to-[#020604]/90" />

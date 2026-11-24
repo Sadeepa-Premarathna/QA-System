@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
+import BackgroundVideo from "@/components/BackgroundVideo";
 import { ShieldCheck, Lock, AlertCircle, ArrowRight } from "lucide-react";
 
 export default function AdminLoginPage() {
@@ -42,15 +43,7 @@ export default function AdminLoginPage() {
       <Navbar />
 
       <div className="relative flex min-h-[calc(100vh-4rem)] items-center justify-center overflow-hidden px-4 py-12">
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="absolute inset-0 h-full w-full object-cover opacity-25"
-        >
-          <source src="/videos/hero-bg.mp4" type="video/mp4" />
-        </video>
+        <BackgroundVideo className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25" />
         <div className="absolute inset-0 bg-[#030705]/85 backdrop-blur-[3px]" />
         <div className="tech-grid-bg pointer-events-none absolute inset-0 opacity-70" />
 

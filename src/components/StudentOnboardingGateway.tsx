@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
-  Cpu,
   Trophy,
   Lock,
   Mail,
@@ -14,6 +13,7 @@ import {
   LogIn,
   Power,
 } from "lucide-react";
+import BackgroundVideo from "@/components/BackgroundVideo";
 
 interface GatewayStats {
   papers: number;
@@ -81,11 +81,7 @@ export default function StudentOnboardingGateway({
   return (
     <div className="relative flex min-h-[100dvh] flex-col justify-between overflow-hidden bg-[#020503] text-slate-100">
       {/* Fullscreen Video Background — fades in when Bulb turns ON */}
-      <video
-        autoPlay
-        loop
-        muted
-        playsInline
+      <BackgroundVideo
         className={`animate-ken-burns pointer-events-none fixed inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
           powerStage === "signup"
             ? "opacity-55"
@@ -93,9 +89,7 @@ export default function StudentOnboardingGateway({
             ? "opacity-30"
             : "opacity-0"
         }`}
-      >
-        <source src="/videos/hero-bg.mp4" type="video/mp4" />
-      </video>
+      />
 
       {/* Dynamic Room Illumination Overlay */}
       <div
