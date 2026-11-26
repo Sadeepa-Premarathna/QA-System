@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { ensureOfficialPapers } from "@/lib/ensureOfficialPapers";
 import Navbar from "@/components/Navbar";
 import {
   Clock,
@@ -25,6 +26,8 @@ export default async function DashboardPage() {
   if (session.role === "ADMIN") {
     redirect("/admin");
   }
+
+  await ensureOfficialPapers();
 
   const [user, papers, allStudentAttempts] = await Promise.all([
     prisma.user.findUnique({

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { ensureOfficialPapers } from "@/lib/ensureOfficialPapers";
 import Navbar from "@/components/Navbar";
 import MissionStartIntro from "@/components/MissionStartIntro";
 import BackgroundVideo from "@/components/BackgroundVideo";
@@ -32,6 +33,7 @@ export default async function HomePage() {
   }
 
   // Logged-in Student sees the full Neon-Green Technical Video Home Page
+  await ensureOfficialPapers();
   const [paperCount, studentCount, attemptCount, topAttempts] = await Promise.all([
     prisma.paper.count({ where: { status: "PUBLISHED" } }),
     prisma.user.count({ where: { role: "STUDENT" } }),

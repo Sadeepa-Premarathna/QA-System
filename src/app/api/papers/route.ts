@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { ensureOfficialPapers } from "@/lib/ensureOfficialPapers";
 
 export async function GET() {
   try {
+    await ensureOfficialPapers();
     const session = await getSession();
     const isAdmin = session?.role === "ADMIN";
 
