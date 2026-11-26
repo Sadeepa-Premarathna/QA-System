@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { SRI_LANKAN_LEADERBOARD_ENTRIES } from "@/lib/leaderboardBase";
 
 export async function GET(request: Request) {
   try {
@@ -113,12 +114,20 @@ export async function GET(request: Request) {
       };
     });
 
-    rows.sort((a, b) => {
+    const realNames = new Set(rows.map((r) => r.name.toLowerCase()));
+    const combinedRows = [
+      ...rows,
+      ...SRI_LANKAN_LEADERBOARD_ENTRIES.filter(
+        (b) => !realNames.has(b.name.toLowerCase())
+      ),
+    ];
+
+    combinedRows.sort((a, b) => {
       if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
       return b.accuracyPercent - a.accuracyPercent;
     });
 
-    const ranked = rows.map((r, idx) => ({ ...r, rank: idx + 1 }));
+    const ranked = combinedRows.map((r, idx) => ({ ...r, rank: idx + 1 }));
 
     const papers = await prisma.paper.findMany({
       where: { status: "PUBLISHED" },

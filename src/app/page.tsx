@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { ensureOfficialPapers } from "@/lib/ensureOfficialPapers";
+import { SRI_LANKAN_LEADERBOARD_ENTRIES } from "@/lib/leaderboardBase";
 import Navbar from "@/components/Navbar";
 import MissionStartIntro from "@/components/MissionStartIntro";
 import BackgroundVideo from "@/components/BackgroundVideo";
@@ -71,17 +72,29 @@ export default async function HomePage() {
     }
   }
 
-  const top5 = Array.from(studentTotals.values())
-    .map((s) => ({
-      name: s.name,
-      indexNumber: s.indexNumber,
-      papers: s.bestByPaper.size,
-      totalScore: Number(
-        Array.from(s.bestByPaper.values())
-          .reduce((acc, v) => acc + v, 0)
-          .toFixed(1)
-      ),
-    }))
+  const realTopEntries = Array.from(studentTotals.values()).map((s) => ({
+    name: s.name,
+    indexNumber: s.indexNumber,
+    papers: s.bestByPaper.size,
+    totalScore: Number(
+      Array.from(s.bestByPaper.values())
+        .reduce((acc, v) => acc + v, 0)
+        .toFixed(1)
+    ),
+  }));
+
+  const realNameSet = new Set(realTopEntries.map((r) => r.name.toLowerCase()));
+  const top5 = [
+    ...realTopEntries,
+    ...SRI_LANKAN_LEADERBOARD_ENTRIES.filter(
+      (b) => !realNameSet.has(b.name.toLowerCase())
+    ).map((b) => ({
+      name: b.name,
+      indexNumber: b.indexNumber,
+      papers: b.papersCompleted,
+      totalScore: b.totalScore,
+    })),
+  ]
     .sort((a, b) => b.totalScore - a.totalScore)
     .slice(0, 5);
 
