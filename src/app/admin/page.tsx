@@ -15,6 +15,7 @@ import {
   ToggleLeft,
   ToggleRight,
   Trophy,
+  Users,
 } from "lucide-react";
 
 interface AdminPaper {
@@ -35,6 +36,7 @@ export default function AdminDashboardPage() {
   const [papers, setPapers] = useState<AdminPaper[]>([]);
   const [pendingEssays, setPendingEssays] = useState(0);
   const [gradedEssays, setGradedEssays] = useState(0);
+  const [studentCount, setStudentCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
   async function loadAdminData() {
@@ -43,20 +45,23 @@ export default function AdminDashboardPage() {
       const meRes = await fetch("/api/auth/me");
       const meData = await meRes.json();
       if (!meData.user || meData.user.role !== "ADMIN") {
-        router.push("/admin/login");
+        router.push("/login");
         return;
       }
 
-      const [papersRes, subRes] = await Promise.all([
+      const [papersRes, subRes, stuRes] = await Promise.all([
         fetch("/api/papers"),
         fetch("/api/admin/submissions?filter=pending"),
+        fetch("/api/admin/students"),
       ]);
       const pData = await papersRes.json();
       const sData = await subRes.json();
+      const stData = await stuRes.json();
 
       setPapers(pData.papers || []);
       setPendingEssays(sData.counts?.pending ?? 0);
       setGradedEssays(sData.counts?.graded ?? 0);
+      setStudentCount(stData.totalCount ?? 0);
     } finally {
       setLoading(false);
     }
@@ -121,7 +126,23 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Stat Cards */}
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Link
+            href="/admin/students"
+            className="hud-panel hud-panel-hover block rounded-2xl p-6"
+          >
+            <div className="flex items-center justify-between font-mono-tech text-xs text-[#00ff88] uppercase">
+              <span>Registered Students</span>
+              <Users className="h-4 w-4" />
+            </div>
+            <div className="mt-2 font-mono-tech text-3xl font-bold text-[#00ff88]">
+              {studentCount}
+            </div>
+            <div className="mt-1 text-xs text-slate-400">
+              Click to view full student list →
+            </div>
+          </Link>
+
           <div className="hud-panel rounded-2xl p-6">
             <div className="font-mono-tech text-xs text-slate-400 uppercase">
               Total Exam Papers

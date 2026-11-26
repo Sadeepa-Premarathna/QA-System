@@ -18,6 +18,7 @@ import {
   Award,
   Bell,
   CheckCheck,
+  Users,
 } from "lucide-react";
 
 export interface NavUser {
@@ -151,6 +152,11 @@ export default function Navbar() {
             href: "/admin",
             label: "Admin Core",
             icon: ShieldCheck,
+          },
+          {
+            href: "/admin/students",
+            label: "Students",
+            icon: Users,
           },
           {
             href: "/admin/papers/new",
