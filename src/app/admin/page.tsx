@@ -16,6 +16,7 @@ import {
   ToggleRight,
   Trophy,
   Users,
+  Pencil,
 } from "lucide-react";
 
 interface AdminPaper {
@@ -247,14 +248,23 @@ export default function AdminDashboardPage() {
                     </button>
                     <div className="flex items-center gap-2">
                       <Link
+                        href={`/admin/papers/${p.id}/edit`}
+                        className="rounded-lg border border-[#00ff88]/40 bg-emerald-500/10 p-2 text-[#4dffab]"
+                        title="Edit Paper"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Link>
+                      <Link
                         href={`/papers/${p.id}`}
                         className="rounded-lg border border-slate-700 bg-slate-900/70 p-2 text-slate-300"
+                        title="Preview Paper"
                       >
                         <Eye className="h-4 w-4" />
                       </Link>
                       <button
                         onClick={() => deletePaper(p.id)}
                         className="rounded-lg border border-slate-700 bg-slate-900/70 p-2 text-rose-400"
+                        title="Delete Paper"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -331,6 +341,13 @@ export default function AdminDashboardPage() {
                         </td>
                         <td className="px-6 py-4 text-right">
                           <div className="inline-flex items-center gap-2">
+                            <Link
+                              href={`/admin/papers/${p.id}/edit`}
+                              className="rounded-lg border border-[#00ff88]/40 bg-emerald-500/10 p-2 text-[#4dffab] hover:bg-emerald-500/20"
+                              title="Edit Paper"
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Link>
                             <Link
                               href={`/papers/${p.id}`}
                               className="rounded-lg border border-slate-700 bg-slate-900/70 p-2 text-slate-300 hover:border-[#00ff88] hover:text-[#4dffab]"
