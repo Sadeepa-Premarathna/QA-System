@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
+import RichQuestionContent from "@/components/RichQuestionContent";
 import {
   ClipboardCheck,
   ArrowLeft,
@@ -537,9 +538,9 @@ export default function AdminGradingPage() {
                           {activeSub.attempt.user.name} ({activeSub.attempt.user.indexNumber})
                         </span>
                       </div>
-                      <p className="mt-3 whitespace-pre-line text-sm font-medium leading-relaxed text-white">
-                        {activeSub.question.prompt}
-                      </p>
+                      <div className="mt-3">
+                        <RichQuestionContent content={activeSub.question.prompt} />
+                      </div>
                       {activeSub.question.referenceImage && (
                         <div className="mt-3 overflow-hidden rounded-xl border border-slate-800 bg-slate-950 p-2">
                           <img

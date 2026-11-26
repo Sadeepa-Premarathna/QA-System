@@ -4,6 +4,7 @@ import { useEffect, useState, use } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
+import RichQuestionContent from "@/components/RichQuestionContent";
 import {
   Clock,
   ListChecks,
@@ -456,13 +457,13 @@ export default function PaperExamPage({
                   return (
                     <div key={q.id} className="hud-panel rounded-2xl p-5">
                       <div className="flex items-start justify-between gap-4">
-                        <div className="flex items-start gap-3">
-                          <span className="mt-0.5 rounded-md bg-emerald-500/15 px-2 py-0.5 font-mono-tech text-xs font-bold text-emerald-300">
+                        <div className="flex min-w-0 flex-1 items-start gap-3">
+                          <span className="mt-0.5 shrink-0 rounded-md bg-emerald-500/15 px-2 py-0.5 font-mono-tech text-xs font-bold text-emerald-300">
                             E{idx + 1}
                           </span>
-                          <p className="whitespace-pre-line text-sm text-white">
-                            {q.prompt}
-                          </p>
+                          <div className="min-w-0 flex-1">
+                            <RichQuestionContent content={q.prompt} />
+                          </div>
                         </div>
                         <span
                           className={`shrink-0 rounded-full px-3 py-1 font-mono-tech text-xs font-bold ${
@@ -755,13 +756,13 @@ export default function PaperExamPage({
                 return (
                   <div key={q.id} className="hud-panel rounded-2xl p-6">
                     <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-start gap-3">
+                      <div className="flex min-w-0 flex-1 items-start gap-3">
                         <span className="mt-0.5 flex h-7 shrink-0 items-center justify-center rounded-lg border border-emerald-400/35 bg-emerald-500/10 px-2 font-mono-tech text-xs font-bold text-emerald-300">
                           ESSAY {String(idx + 1).padStart(2, "0")}
                         </span>
-                        <p className="whitespace-pre-line text-base font-medium leading-relaxed text-white">
-                          {q.prompt}
-                        </p>
+                        <div className="min-w-0 flex-1">
+                          <RichQuestionContent content={q.prompt} />
+                        </div>
                       </div>
                       <span className="shrink-0 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-mono-tech text-xs font-bold text-emerald-300">
                         MAX {q.maxMarks} PTS
