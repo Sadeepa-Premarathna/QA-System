@@ -6,12 +6,305 @@ const EXCEL_PAPER_TITLE =
 const EXCEL_DOCUMENT_PAPER_TITLE =
   "සාමාන්‍ය පෙළ ICT — Spreadsheet (Excel) ප්‍රශ්න (පසුගිය විභාග ප්‍රශ්න පත්‍ර)";
 
+const DATABASE_DOCUMENT_PAPER_TITLE =
+  "සාමාන්‍ය පෙළ ICT — දත්ත සමුදාය (Database) ප්‍රශ්න (පසුගිය විභාග ප්‍රශ්න පත්‍ර)";
+
 let checkedInMemory = false;
 
 export async function ensureOfficialPapers() {
   if (checkedInMemory) return;
 
   try {
+    const existingDbPaper = await prisma.paper.findFirst({
+      where: { title: DATABASE_DOCUMENT_PAPER_TITLE },
+      select: { id: true },
+    });
+
+    if (!existingDbPaper) {
+      await prisma.paper.create({
+        data: {
+          title: DATABASE_DOCUMENT_PAPER_TITLE,
+          subject: "O/L ICT — Database",
+          description:
+            "සාමාන්‍ය පෙළ ICT පසුගිය විභාග ප්‍රශ්න පත්‍රවල දත්ත සමුදාය (Database) Essay ප්‍රශ්න 6 — සම්පූර්ණ වගු සහ උප ප්‍රශ්න ඒ ආකාරයෙන්ම ඇතුළත් කර ඇත.",
+          durationMinutes: 90,
+          status: "PUBLISHED",
+          questions: {
+            create: [
+              {
+                orderIndex: 1,
+                type: "ESSAY",
+                maxMarks: 10,
+                prompt: `ප්‍රශ්නය 1
+පහත දැක්වෙන්නේ පාසලක සිසුන්, ක්‍රීඩා ඉසව් සහ ඒවාට ලියාපදිංචි වීම පිළිබඳ දත්ත ගබඩා කිරීමට භාවිත කරන දත්ත සමුදායක වගු කිහිපයකි.
+
+STUDENT (සිසුන්)
+| S_id | S_name | Class |
+| S001 | Amal | 11A |
+| S002 | Fathima | 11B |
+| S003 | Nipun | 11A |
+| S004 | Senuri | 11C |
+
+EVENT (ඉසව්)
+| E_id | E_name | Category |
+| E01 | 100m | Track |
+| E02 | Long jump | Field |
+| E03 | 200M | Track |
+| E04 | Shot put | Field |
+
+REGISTRATION (ලියාපදිංචි වීම)
+| S_id | E_id | Reg_date |
+| S001 | E01 | 05/02/2026 |
+| S001 | E02 | 05/02/2026 |
+| S004 | E01 | 06/02/2026 |
+| S003 | E02 | 07/02/2026 |
+
+(i) නව සිසුවෙකු (S_id: S006, Class: 11A) 10/02/2026 දින Long jump (E_id: E02) ඉසව්වට ලියාපදිංචි වී ඇත. එය සඳහා අදාළ වගුවලට ඇතුළත් කළ යුතු පේළි ලියා දක්වන්න.
+සටහන: සෑම නව රේඛාවක්ම වගුවේ නම → (ක්ෂේත්‍රයේ අගය1, ක්ෂේත්‍රයේ අගය2, ...) ආකාරයට පමණක් භාවිත කරන්න. උදා., STUDENT(S001, Amal, 11A)
+
+(ii) '100m' ඉසව්වට ලියාපදිංචි වූ සිසුන්ගේ නම් (S_name) පෙන්වීමට අවශ්‍ය ය. මෙම අවශ්‍යතාව සඳහා කුමන වගු සම්බන්ධ කළ යුතු ද?
+
+(iii) එක් එක් ඉසව්වට ලියාපදිංචි වී ඇති සිසුන්ගේ ගණන ලබා ගැනීමට අවශ්‍ය නම්, කුමන වගුව / ක්ෂේත්‍රය භාවිත කළ යුතු ද?
+
+(iv) එක් එක් ඉසව්වට පුහුණුකරුවෙකු (coach) බැගින් සිටී. එක් පුහුණුකරුවෙකු ඉසව් කිහිපයකට පුහුණු කළ හැකි ය. පුහුණුකරුවන්ගේ නම (C_name) සහ දුරකථන අංකය (C_phone) දත්ත පුනරාවර්තනය (duplicate) නොකර ගබඩා කිරීමට අවශ්‍ය ය. මෙම අවශ්‍යතාව සඳහා:
+    (a) ඇතුළත් කළ යුතු නව වගුවේ නම සහ ක්ෂේත්‍ර නාම ලියා දක්වන්න.
+    (b) ඉහත වගුවේ ප්‍රාථමික යතුර සහ දැනට පවතින වගුවල කළ යුතු වෙනස්කම් ලියා දක්වන්න.
+
+(v) REGISTRATION වගුවේ (S004, E01, 08/02/2026) පේළියක් ඇතුළත් කළ හැකි ද? ඔබේ පිළිතුරට හේතු දක්වන්න.`,
+                markingHint:
+                  "(i) STUDENT → (S006, <Name>, 11A), REGISTRATION → (S006, E02, 10/02/2026) | (ii) STUDENT, EVENT, REGISTRATION | (iii) REGISTRATION වගුව (E_id / S_id ක්ෂේත්‍ර) | (iv)(a) COACH (C_id, C_name, C_phone) (b) PK: C_id; EVENT වගුවට C_id ආගන්තුක යතුර ලෙස එක් කිරීම | (v) නොහැක (S_id + E_id සංයුක්ත ප්‍රාථමික යතුර නිසා (S004, E01) දැනටමත් පවතී — හෝ Reg_date ද PK කොටසක් නම් හැක).",
+              },
+              {
+                orderIndex: 2,
+                type: "ESSAY",
+                maxMarks: 10,
+                prompt: `ප්‍රශ්නය 2
+පහත දැක්වෙන්නේ වාහන කුලියට දෙන සමාගමක කුලියට ඇති වාහන, ගනුදෙනුකරුවන්ගේ විස්තර සහ කුලියට දීම පිළිබඳ දත්ත ආවරණය කිරීමට භාවිත කරන දත්ත සමුදායක වගු කිහිපයකි.
+
+VEHICLE (වාහන)
+| V_id | V_model | V_type |
+| V001 | Honda Civic | Car |
+| V002 | Toyota Corolla | Car |
+| V003 | Nissan X-Trail | SUV |
+| V004 | Ford Ranger | Pickup Truck |
+
+CUSTOMER (ගනුදෙනුකරු)
+| C_id | C_name |
+| 4001 | Saman |
+| 4002 | Almeida |
+| 4003 | Shane |
+| 4004 | Ahmed |
+
+RENTAL (කුලියට දීම)
+| C_id | V_id | Rental_date |
+| 4001 | V002 | 12/01/2025 |
+| 4002 | V001 | 13/01/2025 |
+| 4003 | V003 | 14/01/2025 |
+| 4001 | V004 | 15/01/2025 |
+
+(i) Tom නම් ගනුදෙනුකරුවෙකු (C_id: 4005), 20/02/2025 දින Ford Ranger (V_id: V004) වාහනය කුලියට ගනී. එය සඳහා අදාළ වගුවලට ඇතුළත් කළ යුතු පේළි ලියා දක්වන්න.
+සටහන: සෑම නව රේඛාවක්ම වගුවේ නම → (ක්ෂේත්‍රයේ අගය1, ක්ෂේත්‍රයේ අගය2, ...) ආකාරයට පමණක් භාවිත කරන්න. උදා., CUSTOMER → (4001, Saman)
+
+(ii) Toyota Corolla වාහනය කුලියට ගත් ගනුදෙනුකරුගේ නම (C_name) පෙන්වීමට අවශ්‍ය ය. මෙම අවශ්‍යතාව සඳහා කුමන වගු සම්බන්ධ කළ යුතු ද?
+
+(iii) සෑම වාහනයකටම නිශ්චිත කුලී ගාස්තුවක් (rental rate) ඇත. Rental_rate යන නව ක්ෂේත්‍රය එකතු කිරීමට අවශ්‍ය නම්, එය කුමන වගුවට එක් කළ යුතු ද?
+
+(iv) කුලියට දෙන ලද වාහනයක් නැවත භාර දුන් දිනය (return date) එකතු කිරීමට අවශ්‍ය ය. එම Return_date ක්ෂේත්‍රය කුමන වගුවට එක් කළ යුතු ද?
+
+(v) එක් එක් වාහනයක් නඩත්තු කිරීම සඳහා තාක්ෂණික නිලධාරියෙකු (technician) පත් කෙරේ. දත්ත පුනරාවර්තනය (duplicate) නොකර, එක් එක් තාක්ෂණික නිලධාරියාගේ නම සහ දුරකථන අංකය ගබඩා කිරීමට අවශ්‍ය ය. (එකම තාක්ෂණික නිලධාරියා වාහන කිහිපයක් සඳහා පත් කළ හැකි බව සලකන්න.) මෙම අවශ්‍යතාව සඳහා:
+    (a) ඇතුළත් කළ යුතු නව වගුවේ ක්ෂේත්‍ර නාම ලියා දක්වන්න.
+    (b) ඉහත වගුවල කළ යුතු වෙනස්කම් ඇත්නම් ඒවා ලියා දක්වන්න.`,
+                markingHint:
+                  "(i) CUSTOMER → (4005, Tom), RENTAL → (4005, V004, 20/02/2025) | (ii) VEHICLE, CUSTOMER, RENTAL | (iii) VEHICLE | (iv) RENTAL | (v)(a) TECHNICIAN (Tech_id, Tech_name, Tech_phone) (b) VEHICLE වගුවට Tech_id ආගන්තුක යතුර ලෙස එක් කිරීම.",
+              },
+              {
+                orderIndex: 3,
+                type: "ESSAY",
+                maxMarks: 10,
+                prompt: `ප්‍රශ්නය 3
+පහත දැක්වෙන්නේ විශ්වවිද්‍යාලයක සිසුන් / සිසුවියන්, පාඨමාලා සහ ඒවාට නාම ලේඛනගත කිරීම ආවරණය කිරීමට භාවිත කරන දත්ත සමුදායක වගු කිහිපයකි.
+
+STUDENT (සිසුවා / සිසුවිය)
+| Student_id | First_name | Last_name |
+| S1000 | Saman | Perera |
+| S1001 | Raj | Selvam |
+| S1002 | Shane | Almeida |
+| S1003 | Moshin | Ahmed |
+
+COURSE (පාඨමාලාව)
+| Course_id | Course_name | Credits | Department |
+| C200 | Programming | 4 | Computer Science |
+| C201 | Organic Chemistry | 3 | Chemistry |
+| C202 | English Literature | 3 | English |
+| C203 | Molecular Biology | 4 | Biology |
+| C204 | Web Development | 3 | Computer Science |
+
+ENROLMENT (නාම ලේඛනගත කිරීම)
+| Student_id | Course_id | Enrolment_date |
+| S1001 | C200 | 05-01-2024 |
+| S1002 | C203 | 04-01-2024 |
+| S1001 | C204 | 05-01-2024 |
+| S1003 | C202 | 06-01-2024 |
+
+(i) (a) ENROLMENT වගුවේ ප්‍රාථමික යතුර ලියා දක්වන්න.
+    (b) ENROLMENT වගුවේ ආගන්තුක යතුරු (foreign keys) ලියා දක්වන්න.
+
+(ii) පහත සඳහන් දෑ සඳහා කුමන වගු යාවත්කාලීන කළ යුතු ද?
+    (a) Cyber Security නමින් නව පාඨමාලාවක් Computer Science Department විසින් ඇතුළත් කිරීම
+    (b) නව සිසුවෙකු විසින් Organic Chemistry පාඨමාලාවට නම ලේඛනගත වීම
+
+(iii) ක්‍රෙඩිට් (Credits) 3 ක් සහිත Inorganic Chemistry නමින් නව පාඨමාලාවක් (CourseID: C228) Chemistry Department විසින් හඳුන්වා දෙනු ලැබේ. එම පාඨමාලාවට Saman Perera 08-01-2024 දිනදීත්, Moshin Ahmed 09-01-2024 දිනදීත් නම ලේඛනගත වේ. මෙම වෙනස්කම් කිරීම සඳහා අදාළ වගුවලට එක් කළ යුතු නව රේඛා ලියා දක්වන්න.
+සටහන: සෑම නව රේඛාවක්ම වගුවේ නම → (ක්ෂේත්‍රයේ අගය1, ක්ෂේත්‍රයේ අගය2, ...) ආකාරයට පමණක් භාවිත කරන්න. උදා., STUDENT → (S1000, Saman, Perera)
+
+(iv) S1001 සිසුවා විසින් නාමලේඛනගත වී ඇති සියලුම පාඨමාලාවල Course_id පමණක් දැක්වීමට අවශ්‍ය ය. පාඨමාලාවේ නම ද පෙන්වීමට අවශ්‍ය නම්, මෙම අවශ්‍යතාව සඳහා කුමන වගු සම්බන්ධ කළ යුතු ද?
+
+(v) එක් එක් පාඨමාලාව ඉගැන්වීම සඳහා එක් ගුරුවරයෙකු / ගුරුවරියක් පත් කෙරේ. ඔවුන්ගේ නම සහ දුරකථන අංකය සහිත Teacher_name සහ Teacher_phone යන ක්ෂේත්‍ර ඇතුළත් කිරීමට අවශ්‍ය ය. මෙම අවශ්‍යතාව සඳහා කළ යුතු වගු වෙනස්කම් ලියා දක්වන්න.`,
+                markingHint:
+                  "(i)(a) Student_id + Course_id (Composite PK) (b) Student_id, Course_id | (ii)(a) COURSE (b) STUDENT, ENROLMENT | (iii) COURSE → (C228, Inorganic Chemistry, 3, Chemistry), ENROLMENT → (S1000, C228, 08-01-2024), ENROLMENT → (S1003, C228, 09-01-2024) | (iv) ENROLMENT, COURSE | (v) TEACHER (Teacher_id, Teacher_name, Teacher_phone) නව වගුවක් සාදා COURSE වගුවට Teacher_id FK ලෙස එක් කිරීම (හෝ 1:1 නම් COURSE වගුවට එක් කිරීම).",
+              },
+              {
+                orderIndex: 4,
+                type: "ESSAY",
+                maxMarks: 10,
+                prompt: `ප්‍රශ්නය 4
+පාසලක ක්‍රීඩා භාණ්ඩ සිසුන්ට ලබා දෙයි. ක්‍රීඩා භාණ්ඩ ලබා ගැනීම සහ ආපසු දීම පිළිබඳ තොරතුරු දත්ත සමුදායක ගබඩා කර ඇත. එහි වගු කිහිපයක් පහත දැක්වේ.
+
+Student (සිසුන්)
+| StudentID | StudentName | Grade |
+| S001 | Saman | 7 |
+| S002 | Kamalan | 8 |
+| S003 | Shane | 8 |
+| S004 | Ahmed | 9 |
+
+Item (අයිතම)
+| ItemID | ItemType |
+| 001 | Badminton racket |
+| 002 | Volleyball |
+| 003 | Cricket bat |
+| 004 | Basketball |
+| 005 | Cricket bat |
+
+Borrowed_Items (ලබා ගත් අයිතම)
+| ItemID | StudentID | BorrowedDateTime | ReturnedDateTime |
+| 002 | S002 | 10/02/2023 14:00:05 | 15/02/2023 14:15:10 |
+| 004 | S001 | 13/02/2023 14:08:00 | 01/03/2023 14:16:00 |
+| 004 | S003 | 05/04/2023 14:15:00 | NULL |
+| 005 | S004 | 05/04/2023 14:20:00 | NULL |
+| 001 | S002 | 06/04/2023 14:00:06 | NULL |
+
+(i) (a) Borrowed_Items වගුවේ ප්‍රාථමික යතුර ලියා දක්වන්න.
+    (b) Borrowed_Items වගුවේ ආගන්තුක යතුරු (foreign keys) ලියා දක්වන්න.
+
+(ii) පහත සඳහන් දෑ සඳහා කුමන වගු යාවත්කාලීන කළ යුතු ද?
+    (a) tennis racket නමින් නව අයිතමයක් දත්ත සමුදායට ඇතුළත් කිරීම
+    (b) සිසුවෙකු වන Shane විසින් 20/04/2023 දින අයිතමයක් ලබා ගැනීම
+
+(iii) රාජ් (Raj) නම් සිසුවෙකු (StudentID: S150) 10 ශ්‍රේණියට (Grade) ඇතුළත් කරන ලදී. 25/04/2023 දින 14:00:05 වේලාවේදී ඔහු Cricket bat (ItemID: 005) ලබා ගත්තේ ය. මෙම වෙනස්කම් සඳහා අදාළ වගුවලට ඇතුළත් කළ යුතු නව රේඛා ලියා දක්වන්න.
+සටහන: සෑම රේඛාවක්ම වගුවේ නම → (ක්ෂේත්‍රය1, ක්ෂේත්‍රය2, ...) ආකාරයට පමණක් භාවිත කරන්න.
+
+(iv) 05/04/2023 දින ලබා ගත් අයිතම ආපසු භාර නොදුන් සිසුන්ගේ නම් (StudentName) සහ අයිතම වර්ගය (item type) පෙන්වීමට අවශ්‍ය ය. මෙම අවශ්‍යතාව සඳහා කුමන වගු සම්බන්ධ කළ යුතු ද?`,
+                markingHint:
+                  "(i)(a) ItemID + StudentID + BorrowedDateTime (or ItemID + BorrowedDateTime) (b) ItemID, StudentID | (ii)(a) Item (b) Borrowed_Items | (iii) Student → (S150, Raj, 10), Borrowed_Items → (005, S150, 25/04/2023 14:00:05, NULL) | (iv) Student, Item, Borrowed_Items",
+              },
+              {
+                orderIndex: 5,
+                type: "ESSAY",
+                maxMarks: 10,
+                prompt: `ප්‍රශ්නය 5
+පහත දැක්වෙන දත්ත සමුදාය ආපන ශාලාවක අයිතම (items), මිලදී ගැනීම් (purchases) සහ සැපයුම්කරුවන් (suppliers) පිළිබඳ තොරතුරු ගබඩා කිරීමට භාවිත කරයි. සැපයුම්කරුවන්ගෙන් අයිතම මිලදී ගැනීමේදී විවිධ සැපයුම්කරුවන් විවිධ මිල ගණන් අය කරයි.
+
+අයිතම (Item) වගුව
+(ආපන ශාලාවේ අලෙවි කරන අයිතමවල දත්ත, එහි විකුණුම් මිල (Selling_Price) රුපියල්වලින් අඩංගු වේ.)
+| Item_ID | Item_Name | Selling_Price |
+| F001 | Tea bun | 40 |
+| F002 | Fish roll | 70 |
+| F003 | Chicken roll | 65 |
+| F004 | Vegetable roll | 60 |
+
+මිලදී ගැනීම් (Purchase) වගුව
+(විවිධ සැපයුම්කරුවන්ගෙන් අයිතම මිලදී ගැනීමේ දත්ත. එකම ආහාර වර්ගය විවිධ මිල ගණන්වලට ලබා ගත හැක.)
+| Item_ID | Supplier_ID | Purchasing_Price |
+| F001 | S007 | 30 |
+| F001 | S004 | 35 |
+| F003 | S001 | 60 |
+| F004 | S004 | 55 |
+
+සැපයුම්කරු (Supplier) වගුව
+(සැපයුම්කරුවන්ගේ දත්ත ඇතුළත් වේ.)
+| Supplier_ID | Supplier_Name | Supplier_Location |
+| S001 | Saman | Maradana |
+| S002 | Raj | Borella |
+| S003 | Sharaf | Dematagoda |
+| S004 | Shane | Maradana |
+
+(i) (a) Purchase වගුවේ ප්‍රාථමික යතුර ලියන්න.
+    (b) Purchase වගුවේ ආගන්තුක යතුරු ලියන්න.
+
+(ii) පහත සඳහන් දෑ සඳහා යාවත්කාලීන කළ යුතු වගු මොනවා ද?
+    (a) S004 යන සැපයුම්කරුගේ ස්ථානය (Supplier_Location) රාජගිරිය (Rajagiriya) වෙත වෙනස් කිරීම
+    (b) සැපයුම්කරුවන් විසින් මාළු රෝල් එකක් රු. 80 බැගින් අලෙවි කිරීම සඳහා විකුණුම් මිල වෙනස් කිරීම
+
+(iii) වැල්ලවත්තේ (Wellawatte) සිටින කමල් (Kamal) නමැති නව සැපයුම්කරුවෙකු (Supplier_ID: S008) එකක් රු. 50 බැගින් එළවළු රෝල්ස් (vegetable rolls) සැපයීම ආරම්භ කරයි. ඉහත වෙනස්කම් ඇති කිරීමට අදාළ වගුවල ඇතුළත් කළ යුතු නව රේඛා ලියා දක්වන්න.
+සෑම රේඛාවක්ම වගුවේ නම → (ක්ෂේත්‍රය1, ක්ෂේත්‍රය2, ...) ආකාරයෙන් පමණක් භාවිත කරන්න.
+
+(iv) ආපන ශාලාවට මාළු රෝල්ස් (fish rolls) සපයන්නන්ගේ නම් සොයාගැනීම සඳහා විමසුමක් (query) ලිවීමේදී සම්බන්ධ කළ යුතු අදාළ වගු මොනවා ද?`,
+                markingHint:
+                  "(i)(a) Item_ID + Supplier_ID (b) Item_ID, Supplier_ID | (ii)(a) Supplier (b) Item | (iii) Supplier → (S008, Kamal, Wellawatte), Purchase → (F004, S008, 50) | (iv) Item, Purchase, Supplier",
+              },
+              {
+                orderIndex: 6,
+                type: "ESSAY",
+                maxMarks: 10,
+                prompt: `ප්‍රශ්නය 6
+විශ්වවිද්‍යාලයක සුපරීක්ෂකවරුන් (Supervisor), ව්‍යාපෘති (Project) සහ සුපරීක්ෂකවරුන් විසින් සුපරීක්ෂණය කරන ව්‍යාපෘති පිළිබඳ තොරතුරු ගබඩා කිරීමට භාවිත කර ඇති සම්බන්ධිත වගු පහත දැක්වේ.
+
+සුපරීක්ෂක (Supervisor) වගුව
+| SupervisorID | FirstName | LastName | DepartmentName |
+| S01 | Anil | Priyantha | Computer Science |
+| S02 | Mohamed | Nazwar | Chemistry |
+| S03 | Raj | Selvam | Physics |
+| S04 | Anura | Wijenayake | Computer Science |
+| S05 | Keerthi | Nanayakkara | Mathematics |
+| ⋮ |  |  |  |
+
+ව්‍යාපෘති (Project) වගුව
+| ProjectID | StartDate |
+| P001 | 05/03/2019 |
+| P002 | 05/03/2019 |
+| P003 | 05/03/2019 |
+| P004 | 05/03/2018 |
+| P005 | 10/04/2020 |
+| ⋮ |  |
+
+සුපරීක්ෂක_ව්‍යාපෘති (Supervisor_Project) වගුව
+| SupervisorID | ProjectID | Allowance |
+| S01 | P003 | 20,000 |
+| S02 | P002 | 10,000 |
+| S02 | P001 | 15,000 |
+| S03 | P001 | 10,000 |
+| S04 | P001 | 12,000 |
+
+(i) පහත වගන්ති සත්‍ය හෝ අසත්‍ය ලෙස ලියන්න.
+    (a) SupervisorID යනු Supervisor_Project වගුවේ ආගන්තුක යතුරකි.
+    (b) ProjectID යනු Supervisor_Project වගුවේ ප්‍රාථමික යතුරකි.
+
+(ii) පහත වෙනස්කම් ඇති කිරීම සඳහා යාවත්කාලීන කළ යුතු වගු මොනවා ද?
+    (a) P002 ව්‍යාපෘතියට රු. 10,000 ක දීමනාවක් (Allowance) සහිත සුපරීක්ෂකවරයා ලෙස අනුර විජේනායක (Anura Wijenayake) පත් කිරීම
+    (b) රසායන විද්‍යා (Chemistry) දෙපාර්තමේන්තුවේ නව සුපරීක්ෂකවරයෙකු (SupervisorID: S06) ඇතුළත් කර, ඔහු රු. 15,000 ක දීමනාවක් සහිතව P003 ව්‍යාපෘතියට පත් කිරීම
+
+(iii) මොහොමඩ් නස්වර් (Mohamed Nazwar) සහ රාජ් සෙල්වම් (Raj Selvam) සුපරීක්ෂකවරුන් යටතේ 15/09/2020 දින නව ව්‍යාපෘතියක් (ProjectID: P006) ආරම්භ කරන ලදී. එක් එක් සුපරීක්ෂකවරයාට රු. 11,000 බැගින් දීමනාවක් ලැබේ. ඉහත වෙනස්කම් ඇති කිරීම සඳහා අදාළ වගුවල ඇතුළත් කළ යුතු නව රේඛා ලියා දක්වන්න.
+සෑම රේඛාවක්ම වගුවේ නම → (ක්ෂේත්‍රය1, ක්ෂේත්‍රය2, ...) ආකාරයෙන් පමණක් භාවිත කරන්න.
+
+(iv) P001 ව්‍යාපෘතියේ සුපරීක්ෂණය කරන සුපරීක්ෂකවරයා / සුපරීක්ෂකවරුන්ගේ දෙපාර්තමේන්තුවේ නාමය(න්) (DepartmentName) පෙන්වීම සඳහා ලිවිය යුතු විමසුම (query) සඳහා සම්බන්ධ කළ යුතු වඩාත් යෝග්‍යතම වගු මොනවා ද?`,
+                markingHint:
+                  "(i)(a) සත්‍ය (True) (b) අසත්‍ය (False — SupervisorID + ProjectID සංයුක්ත PK වේ) | (ii)(a) Supervisor_Project (b) Supervisor, Supervisor_Project | (iii) Project → (P006, 15/09/2020), Supervisor_Project → (S02, P006, 11,000), Supervisor_Project → (S03, P006, 11,000) | (iv) Supervisor, Supervisor_Project",
+              },
+            ],
+          },
+        },
+      });
+    }
+
     const existingDocPaper = await prisma.paper.findFirst({
       where: { title: EXCEL_DOCUMENT_PAPER_TITLE },
       select: { id: true },
